@@ -149,12 +149,13 @@ return [
                         PHP,
                 ],
                 'initials' => [
-                    'title' => 'Extract initials',
-                    'body'  => 'toInitials(int $length = 2) uppercases the first Unicode grapheme of each whitespace-separated word. Zero includes every word. Blank input returns an empty string. Negative lengths and invalid UTF-8 throw InvalidInputException.',
-                    'code'  => <<<'PHP'
-                        sString('Ada Lovelace')->toInitials()->toString(); // "AL"
-                        sString('Émilie  Marie Dupont')->toInitials()->value(); // "ÉM"
-                        sString('Émilie  Marie Dupont')->toInitials(0)->value(); // "ÉMD"
+                    'title'  => 'Extract initials',
+                    'output' => ['AL', 'ÉM', 'ÉMD'],
+                    'body'   => 'toInitials(int $length = 2) uppercases the first Unicode grapheme of each whitespace-separated word. Zero includes every word. Blank input returns an empty string. Negative lengths and invalid UTF-8 throw InvalidInputException.',
+                    'code'   => <<<'PHP'
+                        sString('Ada Lovelace')->toInitials()->toString();
+                        sString('Émilie  Marie Dupont')->toInitials()->value();
+                        sString('Émilie  Marie Dupont')->toInitials(0)->value();
                         PHP,
                 ],
                 'initials-macro' => [
