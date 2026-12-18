@@ -1,0 +1,134 @@
+# Sirius Utils implementation plan
+
+**Status** — Phase 1 complete. Phase 2 has not started.
+
+Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install it locally in this Laravel documentation project. Maintain this file as the shared progress checklist. Version numbers, tags, releases and publication belong to the project owner and are outside this plan.
+
+## How to use this checklist
+
+- Work in phase order. First obtain explicit implementation approval.
+- For **each feature**, write focused Pest tests, implement the behavior, then immediately update its English documentation and runnable examples in `sirius-utils-docs`. Apply the same rule to subsequent changes.
+- Check a task only after its behavior, tests and documentation are verified. Check completed tasks individually as work progresses. Leave blocked tasks open and record the blocker next to them.
+- Run `composer test` in both projects before declaring a phase or the overall implementation complete. Record the result, environment and any untested combinations in the verification log. Run the docs production build and browser checks whenever UI or examples change.
+- Keep the existing Livewire navigation, Sirius UI theme, Diglactic breadcrumbs, section links, footer and English UI. Keep global search disabled.
+
+## Phase 1 — Bootstrap the package and integrate it locally
+
+### 1.1 Package foundation
+
+- [x] Initialize the empty package directory with Composer metadata, MIT license, README, PSR-4 namespace `Sirius\Utils\`, source, config, translations and test directories. Use modern syntax compatible with PHP 8.3.
+- [x] Support Laravel 12 and 13 on PHP 8.3, 8.4 and 8.5. Use compatible Illuminate components, Carbon, Brick Math, Symfony VarDumper, OpenSSL, Intl and the required Unicode extensions. Resolve dependencies on the minimum supported PHP runtime.
+- [x] Declare a Composer conflict with `sirius-program/sirius-helpers` to prevent competing global functions. Document the migration path and differences in encryption, URL encoding and return types.
+- [x] Suggest `giggsey/libphonenumber-for-php` as an optional dependency. Keep the base installation usable without it or a REST Countries API key.
+- [x] Register `SiriusServiceProvider` through Laravel package discovery. Merge and publish `config/sirius-utils.php` and translation files. Test defaults, overrides, publishing and configuration caching.
+- [x] Configure Pest, Orchestra Testbench, Pint and PHPStan/Larastan. Make `composer test` run style checks, static analysis and tests. Add GitHub Actions for compatible PHP/Laravel combinations and phone dependency presence/absence.
+
+### 1.2 Documentation project integration
+
+- [x] Register a Composer path repository pointing at `../sirius-utils` with symlinking enabled. Require the local package using a package-specific development constraint without lowering project-wide stability.
+- [x] Verify the lockfile, symlink or Windows junction, automatic provider discovery and config resolution. Confirm package edits are visible in docs without copying source files. Document the required sibling checkout layout.
+- [x] Add a Testbench boot test and a docs integration smoke test. Run both test scripts and establish a baseline before adding feature code.
+
+## Phase 2 — Shared API and immutable wrappers
+
+- [ ] Create `Support\SiriusString`, `Support\SiriusNumber`, `Support\SiriusDateTime` and `Support\SiriusArray`. Extract shared contracts and concerns only for common behavior.
+- [ ] Implement the root `Sirius` entry point, Laravel facade, container bindings and autoloaded global helpers. Test every entry point against the same factories.
+
+| Wrapper | Factory | Global helper | Facade and instance method |
+| --- | --- | --- | --- |
+| SiriusString | make | sString | string |
+| SiriusNumber | make | sNumber | number |
+| SiriusDateTime | make | sDateTime | dateTime |
+| SiriusArray | make | sArray | array |
+
+- [ ] Support both `sirius($data)->string()` and `sirius()->string($data)`, with equivalent forms for the other wrappers. Explicit method arguments take precedence over stored input. Distinguish omitted arguments from explicit null. Prevent state leakage across requests or separate calls.
+- [ ] Implement immutable transformations, `value()`, `getOriginal()` and `reset()`. Test branching chains, original input preservation, defensive copies of mutable dates and reset after multiple transformations.
+- [ ] Implement `toString()`, `__toString()` and `toStr(): Illuminate\Support\Stringable`. Use JSON for arrays and surface encoding errors. Keep Laravel static utilities separate from wrapped values.
+- [ ] Implement valid cross-wrapper conversions through `asString()`, `asNumber()`, `asDateTime()` and `asArray()`. The converted value becomes the new original. Document supported input pairs and reject ambiguous conversions.
+- [ ] Add typed exceptions for invalid inputs, failed conversions, unavailable dependencies, encryption failures and external services. Boolean predicates return false on non-matches.
+- [ ] Implement chainable `dump()`, terminating `dd()` and safe `__debugInfo()` with Symfony VarDumper. Verify termination in a subprocess and redact sensitive encryption data, original plaintext and credentials from debug output.
+- [ ] Prepare opt-in Laravel Stringable and Collection macros, disabled by default. Register only implemented methods, preserve existing macros and test both configuration states.
+
+## Phase 3 — String helpers
+
+### 3.1 Reversible encoding and initials
+
+- [ ] Implement chainable `urlSafe()` and `urlUnsafe()` using unpadded Base64URL for arbitrary bytes. Verify empty input, Unicode, binary data, invalid alphabets, malformed lengths and round trips.
+- [ ] Implement `toInitials(int $length = 2)` using Unicode-aware uppercase initials and whitespace boundaries. Zero selects every word, negative lengths throw, empty input returns an empty string. Test single words, accents, repeated spaces and the first two of three words.
+- [ ] Expose the approved optional Stringable macro for initials and verify equivalent output.
+
+### 3.2 Authenticated encryption
+
+- [ ] Implement `aesEncrypt(?string $salt = null)` and `aesDecrypt(?string $salt = null)` with AES-256-CBC. Read key material through `config('app.key')` and handle Laravel base64 keys. Reject missing or unusable keys.
+- [ ] Use a fresh random salt for HKDF key derivation, treating the optional argument as extra context. Bind the envelope version and context to derivation. Use Laravel Encrypter for random IV generation and MAC verification. Encode the versioned envelope with Base64URL.
+- [ ] Test non-deterministic output, binary and Unicode round trips, wrong keys or context, unsupported envelopes, truncated input and tampering. Never return unauthenticated plaintext or expose secrets in errors. Document that legacy ciphertext requires migration before switching packages.
+
+### 3.3 Phone numbers
+
+- [ ] Implement `isPhoneNumberFragment(): bool` independently of libphonenumber. Allow digits, plus signs, hyphens, parentheses and spaces. Require at least one digit. Test single digits, punctuation-only input, letters and empty strings.
+- [ ] Implement `toPhoneNumber(bool $zeroPrefix = false, ?string $countryCode = null)` and `sanitizePhoneNumber()` with the same parameters. Validate through the optional PHP port of libphonenumber. Use the explicit ISO alpha-2 region, then `sirius-utils.country_code` with default `ID`.
+- [ ] Return readable international or national formatting from the first method and digits only from the second. Verify Indonesian outputs such as `6281234567890` and `081234567890`. Respect national rules where no zero prefix exists.
+- [ ] Test valid international inputs, invalid numbers, region overrides and absent dependency. Provide an actionable `MissingDependencyException` only when the dependency is needed.
+
+## Phase 4 — Number helpers
+
+### 4.1 Numeric state and arithmetic
+
+- [ ] Accept integers, floats and canonical numeric strings. Implement explicit `parseLocalized()` with strict locale validation. Document float input limitations and recommend decimal strings for exact money values.
+- [ ] Use Brick Math for exact decimal operations. Keep numeric state separate from display output. Implement chainable `toInt()` with truncation toward zero and `toFloat()`. Provide terminal `toNumber(): int|float` and exact decimal string `toDecimal()`. Test overflow and invalid inputs.
+- [ ] Implement `round()`, `ceil()` and `floor()` with `int $decimal = 0`, including negative precision. Default rounding to HALF_UP. Test ties and negative values in both directions.
+- [ ] Implement `toCent()` and `fromCent()` with factor 100 and HALF_UP for fractional cents. Verify exact conversion of 12.50 to 1250 and back, negatives and values with more than two decimals.
+- [ ] Implement `toRoman()` for integers 1–3999. Reject zero, negatives, fractions and larger values.
+
+### 4.2 Localized presentation
+
+- [ ] Resolve locale from the argument, `sirius-utils.currency_locale`, then the active app locale. Resolve currency from the argument, `sirius-utils.currency`, then locale region. Default both overrides to null. Document and test a configurable fallback for locales without a region.
+- [ ] Implement `format(?string $locale = null, ?int $decimal = null)` and `toCurrency(?string $locale = null, ?string $currency = null, ?int $decimal = null)`. Verify grouping, precision, currency and locale independence, including USD in Indonesian formatting.
+- [ ] Implement `spell(?string $locale = null)` with Intl. Preserve currency context after `toCurrency()` and spell the numeric value without reparsing formatted text.
+- [ ] Test zero with the native Indonesian Intl formatter for `id` and `id_ID`. Local PHP 8.5.13 with ICU 77.1 returned lowercase `nol`. Preserve native capitalization and avoid a zero-specific override.
+- [ ] Cover English and Indonesian currency wording for USD and IDR with extensible translations. Verify singular, plural, fractional units, negatives, `seribu rupiah` and `two dollars and fifty cents`. Document unsupported language and currency combinations.
+
+## Phase 5 — Date and time helpers
+
+- [ ] Accept date strings, supported numeric inputs, DateTimeInterface and Carbon. Store CarbonImmutable internally. Respect explicit timezones, otherwise use the app timezone. Reject impossible dates. Provide explicit `fromTimestamp()` to avoid numeric ambiguity.
+- [ ] Implement `format(string $format = 'Y-m-d H:i:s')` and terminal `toCarbon(): Carbon\Carbon` returning an independent mutable copy. Test timezone conversion, leap days, DST boundaries and original input preservation.
+- [ ] Implement `toLongMonth()`, `toShortMonth()`, `toLongDay()` and `toShortDay()` using the active locale. Support month numbers 1–12 and ISO weekdays 1–7, Monday through Sunday. Test numeric and date inputs, localized names and out-of-range values.
+- [ ] Implement static `getAllMonths($formatter, $format)` and `getAllDays($formatter, $format, $startingDay)`. Create the default IntlDateFormatter at runtime with the active locale, FULL date and NONE time. Default to ICU `MMMM` for months and `EEEE` for days.
+- [ ] Preserve numeric keys. Return months keyed 1–12 and weekdays keyed by ISO number. Default to START_WITH_SUNDAY with key order 7, 1–6. Support START_WITH_MONDAY with order 1–7. Test custom formatters and patterns without mutating caller state.
+
+## Phase 6 — Array helpers
+
+- [ ] Implement `sortKeysBy(array $listOfKeys = [])` and alias `sortKeyByListOf()`. Preserve requested key order, numeric keys and null values. Ignore missing or repeated keys, omit unlisted keys and preserve the current array for an empty list.
+- [ ] Implement `toArr(): array` and `collect(): Illuminate\Support\Collection`. Verify stable original values, reset, JSON conversion and the optional Collection macro.
+- [ ] Implement IteratorAggregate, Countable, read-only ArrayAccess and JsonSerializable. Test foreach, explicit iterator traversal in a while loop, independent iterators, null offsets and rejected writes.
+
+## Phase 7 — Sirius utilities
+
+### 7.1 Local operations
+
+- [ ] Implement `calculateDistanceInMeters($latitudeFrom, $longitudeFrom, $latitudeTo, $longitudeTo, $earthRadius = 6371000): float` using Haversine. Validate finite coordinates, latitude ±90, longitude ±180 and a positive radius. Test identical points, symmetry, date-line crossings, near-antipodal points and custom radii without automatic rounding.
+- [ ] Implement recursive `setNullIfBlank(mixed $data, bool $keepZero = false, bool $keepEmptyArray = false, bool $keepEmptyString = false): mixed`. Convert numeric zero, string zero, empty arrays, empty strings and whitespace to null unless preserved. Retain booleans, objects, nonblank values and array keys.
+- [ ] Test each flag independently and together. Verify the supplied nested example yields `[null, 1, null, 2, null, 3, [null, 2, null]]`.
+
+### 7.2 Country details
+
+- [ ] Implement `getCountry(string $countryCode): array` using Laravel HTTP Client and REST Countries. Normalize alpha-2 and alpha-3 codes to uppercase. Require a configured API key for requests and use bearer authentication. Document the response shape and keep credentials out of logs.
+- [ ] Cache only validated successful country responses under `sirius-country-{CODE}`, forever by default. Support configurable TTL, cache store, disabled caching, timeout and bounded retries. Implement `forgetCountry()`.
+- [ ] Use HTTP fakes and prevent stray network requests. Verify missing credentials, invalid codes, authentication errors, missing countries, rate limits, timeouts, malformed payloads, cache hits, expiry and invalidation. No real API key is required for tests.
+
+## Phase 8 — Integration and acceptance
+
+- [ ] Audit every method across direct factories, globals, facade and bound instances. Check immutable chains, terminal values, optional dependencies, exception messages, macro collisions and configuration caching.
+- [ ] Audit the English docs for each feature. Include signatures, parameters, defaults, return types, basic and chained examples, expected outputs, edge cases, exceptions, dependencies and configuration. Replace placeholder examples as features ship and remove stale availability claims.
+- [ ] Verify welcome page, dashboard, sidebar, breadcrumbs, On this page, previous/next links, footer, mobile navigation and both themes. Confirm Livewire navigation and all documented routes work with the internal package.
+- [ ] Verify clean package installation, docs path installation and migration guidance. Review the supported CI matrix and distinguish local results from remote results.
+- [ ] Run `composer test` in both projects and `npm run build` in docs. Resolve failures, record evidence below and review all remaining unchecked tasks with the owner.
+
+## Verification log
+
+| Phase or task | Environment | Checks and result | Remaining work |
+| --- | --- | --- | --- |
+| Planning only | PHP 8.5.13, ICU 77.1 | Read-only Intl probe confirmed lowercase `nol` for Indonesian zero | Implementation awaits approval |
+| 1.1 Package | Windows, PHP 8.3.37 and 8.5.13, Laravel 13.48.0, no phone library | Composer resolved on PHP 8.3. Both composer test runs passed Pint, Larastan and 3 Pest tests with 14 assertions. | PHP 8.4 and remaining combinations are configured in CI but have not run locally. |
+| 1.1 Compatibility | Isolated Windows checkout, PHP 8.3.37, Laravel 12.77.0 with libphonenumber | composer test passed with 3 tests and 14 assertions. | Remote GitHub Actions has not run. |
+| 1.2 Integration | PHP 8.5.13, Laravel 13.48.0, Windows junction | composer test passed Pint, PHPStan and 11 Pest tests with 71 assertions. Verified provider discovery, source identity, cached config, both publishing tags, production build and Chromium navigation on desktop and mobile. | Remote docs CI requires a readable sibling repository. |
