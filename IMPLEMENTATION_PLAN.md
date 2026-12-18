@@ -1,6 +1,6 @@
 # Sirius Utils implementation plan
 
-**Status** — Phases 1 and 2 complete. Phase 3 has not started.
+**Status** — Phases 1–3 complete. Phase 4 has not started.
 
 Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install it locally in this Laravel documentation project. Maintain this file as the shared progress checklist. Version numbers, tags, releases and publication belong to the project owner and are outside this plan.
 
@@ -54,22 +54,22 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 
 ### 3.1 Reversible encoding and initials
 
-- [ ] Implement chainable `urlSafe()` and `urlUnsafe()` using unpadded Base64URL for arbitrary bytes. Verify empty input, Unicode, binary data, invalid alphabets, malformed lengths and round trips.
-- [ ] Implement `toInitials(int $length = 2)` using Unicode-aware uppercase initials and whitespace boundaries. Zero selects every word, negative lengths throw, empty input returns an empty string. Test single words, accents, repeated spaces and the first two of three words.
-- [ ] Expose the approved optional Stringable macro for initials and verify equivalent output.
+- [x] Implement chainable `urlSafe()` and `urlUnsafe()` using unpadded Base64URL for arbitrary bytes. Verify empty input, Unicode, binary data, invalid alphabets, malformed lengths and round trips.
+- [x] Implement `toInitials(int $length = 2)` using Unicode-aware uppercase initials and whitespace boundaries. Zero selects every word, negative lengths throw, empty input returns an empty string. Test single words, accents, repeated spaces and the first two of three words.
+- [x] Expose the approved optional Stringable macro for initials and verify equivalent output.
 
 ### 3.2 Authenticated encryption
 
-- [ ] Implement `aesEncrypt(?string $salt = null)` and `aesDecrypt(?string $salt = null)` with AES-256-CBC. Read key material through `config('app.key')` and handle Laravel base64 keys. Reject missing or unusable keys.
-- [ ] Use a fresh random salt for HKDF key derivation, treating the optional argument as extra context. Bind the envelope version and context to derivation. Use Laravel Encrypter for random IV generation and MAC verification. Encode the versioned envelope with Base64URL.
-- [ ] Test non-deterministic output, binary and Unicode round trips, wrong keys or context, unsupported envelopes, truncated input and tampering. Never return unauthenticated plaintext or expose secrets in errors. Document that legacy ciphertext requires migration before switching packages.
+- [x] Implement `aesEncrypt(?string $salt = null)` and `aesDecrypt(?string $salt = null)` with AES-256-CBC. Read key material through `config('app.key')` and handle Laravel base64 keys. Reject missing or unusable keys.
+- [x] Use a fresh random salt for HKDF key derivation, treating the optional argument as extra context. Bind the envelope version and context to derivation. Use Laravel Encrypter for random IV generation and MAC verification. Encode the versioned envelope with Base64URL.
+- [x] Test non-deterministic output, binary and Unicode round trips, wrong keys or context, unsupported envelopes, truncated input and tampering. Never return unauthenticated plaintext or expose secrets in errors. Document that legacy ciphertext requires migration before switching packages.
 
 ### 3.3 Phone numbers
 
-- [ ] Implement `isPhoneNumberFragment(): bool` independently of libphonenumber. Allow digits, plus signs, hyphens, parentheses and spaces. Require at least one digit. Test single digits, punctuation-only input, letters and empty strings.
-- [ ] Implement `toPhoneNumber(bool $zeroPrefix = false, ?string $countryCode = null)` and `sanitizePhoneNumber()` with the same parameters. Validate through the optional PHP port of libphonenumber. Use the explicit ISO alpha-2 region, then `sirius-utils.country_code` with default `ID`.
-- [ ] Return readable international or national formatting from the first method and digits only from the second. Verify Indonesian outputs such as `6281234567890` and `081234567890`. Respect national rules where no zero prefix exists.
-- [ ] Test valid international inputs, invalid numbers, region overrides and absent dependency. Provide an actionable `MissingDependencyException` only when the dependency is needed.
+- [x] Implement `isPhoneNumberFragment(): bool` independently of libphonenumber. Allow digits, plus signs, hyphens, parentheses and spaces. Require at least one digit. Test single digits, punctuation-only input, letters and empty strings.
+- [x] Implement `toPhoneNumber(bool $zeroPrefix = false, ?string $countryCode = null)` and `sanitizePhoneNumber()` with the same parameters. Validate through the optional PHP port of libphonenumber. Use the explicit ISO alpha-2 region, then `sirius-utils.country_code` with default `ID`.
+- [x] Return readable international or national formatting from the first method and digits only from the second. Verify Indonesian outputs such as `6281234567890` and `081234567890`. Respect national rules where no zero prefix exists.
+- [x] Test valid international inputs, invalid numbers, region overrides and absent dependency. Provide an actionable `MissingDependencyException` only when the dependency is needed.
 
 ## Phase 4 — Number helpers
 
@@ -135,3 +135,6 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 | 1.2 Integration | PHP 8.5.13, Laravel 13.48.0, Windows junction | composer test passed Pint, PHPStan and 11 Pest tests with 71 assertions. Verified provider discovery, source identity, cached config, both publishing tags, production build and Chromium navigation on desktop and mobile. | Remote docs CI requires a readable sibling repository. |
 | 2 Package | Windows, PHP 8.5.13 / Laravel 13 and isolated PHP 8.3.37 / Laravel 12 with the phone library | Both composer test runs passed Pint, Larastan, Rector and 26 tests with 148 assertions. Verified metadata-only dumps and dd termination in a subprocess. | PHP 8.4, the remaining matrix combinations and Linux-only Peck have not run locally. |
 | 2 Documentation | Windows, PHP 8.5.13 / Laravel 13 | composer test passed 13 tests with 105 assertions. Production build passed. Chromium verified all nine guide links and sections, desktop and 360px layouts, and Livewire navigation between Installation, Immutable wrappers and String. | GitHub Actions has not run locally. |
+| 3 String helpers | Windows, PHP 8.5 / Laravel 13 without libphonenumber | composer test passed with 69 tests and 281 assertions. Three formatting tests skipped as expected. | PHP 8.4 and Linux-only Peck remain unverified locally. |
+| 3 Optional phone library | Isolated Windows checkout, PHP 8.3 / Laravel 12 with libphonenumber 9 | composer test passed with 71 tests and 292 assertions. Only the missing-dependency test was skipped. | Both dependency states were covered across the two runs. |
+| 3 Documentation | PHP 8.5 / Laravel 13 | composer test passed with 20 tests and 158 assertions. Production build passed. Chromium verified ten sections, syntax highlighting language, copying, Livewire navigation and 320px layout. | Remote CI has not been run. |

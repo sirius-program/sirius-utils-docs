@@ -8,7 +8,7 @@ return [
             'title'       => 'Introduction',
             'icon'        => 'book-open',
             'description' => 'Sirius Utils is a collection of helpers for everyday tasks in Laravel applications.',
-            'body'        => 'Start with the immutable wrappers to try the shared API. The category pages still use PHP and Laravel examples while the specialized helpers are in development.',
+            'body'        => 'Start with the immutable wrappers to try the shared API. Explore the String category for package helpers. Other categories use PHP and Laravel examples until their helpers are ready.',
         ],
         'installation' => [
             'language'    => 'shell',
@@ -17,7 +17,7 @@ return [
             'description' => 'This documentation app uses a local Composer package. Keep sirius-utils and sirius-utils-docs in sibling directories.',
             'body'        => 'Run these commands from sirius-utils-docs. Composer links the package and Laravel discovers its service provider automatically. The two publish commands are optional. They copy the configuration and translations into your application.',
             'code'        => "composer install\ncomposer show sirius/utils\nphp artisan vendor:publish --tag=sirius-utils-config\nphp artisan vendor:publish --tag=sirius-utils-lang",
-            'note'        => 'The default country code is ID. Set SIRIUS_UTILS_COUNTRY_CODE to override it. No API key or phone library is needed for setup. Run php artisan tinker to try the built-in PHP and Laravel examples while the helpers are in development.',
+            'note'        => 'The default country code is ID. Set SIRIUS_UTILS_COUNTRY_CODE to override it. No API key or phone library is needed for setup. Run php artisan tinker to try the examples.',
         ],
         'wrappers' => [
             'title'       => 'Immutable wrappers',
@@ -93,7 +93,7 @@ return [
                 ],
                 'errors' => [
                     'title' => 'Handle errors',
-                    'body'  => 'Catch Sirius\Utils\Exceptions\InvalidInputException for invalid factory or map inputs. ConversionException covers unsupported conversions and JSON errors. MissingDependencyException, EncryptionException and ExternalServiceException are reserved for upcoming phone, encryption and external API features.',
+                    'body'  => 'Catch Sirius\Utils\Exceptions\InvalidInputException for invalid factory or map inputs. ConversionException covers unsupported conversions and JSON errors. Phone and encryption helpers use MissingDependencyException and EncryptionException. ExternalServiceException is reserved for external APIs.',
                     'code'  => <<<'PHP'
                         try {
                             sString('1,50')->asNumber();
@@ -126,10 +126,103 @@ return [
             'title'       => 'String',
             'icon'        => 'language',
             'color'       => '#2563eb',
-            'description' => 'Transform text, change case, and generate slugs.',
-            'body'        => 'Turn an article title into a URL slug.',
-            'code'        => "Illuminate\Support\Str::slug('Learning Laravel');",
-            'result'      => 'learning-laravel',
+            'description' => 'Encode bytes, extract initials, encrypt text and format phone numbers.',
+            'body'        => 'Get initials from a name.',
+            'code'        => "sString('Ada Lovelace')->toInitials()->toString();",
+            'result'      => 'AL',
+            'topics'      => [
+                'example' => [
+                    'title' => 'Encode with urlSafe()',
+                    'body'  => 'Start with sString($text). Each transformation returns a new SiriusString. Call value() or toString() to read the result. urlSafe() encodes arbitrary bytes as unpadded Base64URL. It does not encrypt the input or format a URL slug.',
+                    'code'  => <<<'PHP'
+                        $safe = sString('Hello!')->urlSafe();
+                        $safe->value(); // "SGVsbG8h"
+                        sString("\xfb\xff")->urlSafe()->value(); // "-_8"
+                        PHP,
+                ],
+                'result' => [
+                    'title' => 'Decode the result with urlUnsafe()',
+                    'body'  => 'urlUnsafe() accepts canonical unpadded Base64URL. Extra padding, whitespace, invalid characters and malformed lengths throw Sirius\Utils\Exceptions\InvalidInputException. Empty strings round-trip unchanged.',
+                    'code'  => <<<'PHP'
+                        sString('SGVsbG8h')->urlUnsafe()->value(); // "Hello!"
+                        sString('東京')->urlSafe()->urlUnsafe()->value(); // "東京"
+                        PHP,
+                ],
+                'initials' => [
+                    'title' => 'Extract initials',
+                    'body'  => 'toInitials(int $length = 2) uppercases the first Unicode grapheme of each whitespace-separated word. Zero includes every word. Blank input returns an empty string. Negative lengths and invalid UTF-8 throw InvalidInputException.',
+                    'code'  => <<<'PHP'
+                        sString('Ada Lovelace')->toInitials()->toString(); // "AL"
+                        sString('Émilie  Marie Dupont')->toInitials()->value(); // "ÉM"
+                        sString('Émilie  Marie Dupont')->toInitials(0)->value(); // "ÉMD"
+                        PHP,
+                ],
+                'initials-macro' => [
+                    'title' => 'Laravel Stringable macro',
+                    'body'  => 'After publishing config/sirius-utils.php, set macros to true and refresh any cached configuration. The optional toInitials(int $length = 2) macro returns Illuminate\Support\Stringable, so Laravel chains continue. Existing macros keep their behavior.',
+                    'code'  => <<<'PHP'
+                        str('Ada Byron King')->toInitials(0)->lower()->toString(); // "abk"
+                        PHP,
+                ],
+                'encryption' => [
+                    'title' => 'Encrypt with AES-256-CBC',
+                    'body'  => 'aesEncrypt(?string $salt = null) returns a SiriusString containing versioned, URL-safe ciphertext. Configure a 32-byte APP_KEY in raw or Laravel base64 form. The optional salt argument adds context to HKDF-SHA256. Each call uses fresh random salt and a fresh IV. Laravel Encrypter authenticates the ciphertext. Store the returned string, not the wrapper, which retains its original input.',
+                    'code'  => <<<'PHP'
+                        $token = sString('Order 42')->aesEncrypt('orders')->toString();
+                        sString($token)->aesDecrypt('orders')->value(); // "Order 42"
+                        PHP,
+                ],
+                'decryption' => [
+                    'title' => 'Decrypt and handle errors',
+                    'body'  => 'aesDecrypt(?string $salt = null) requires the same key and context. It returns a SiriusString and throws Sirius\Utils\Exceptions\EncryptionException on failure. Missing keys, unsupported versions and altered data are rejected. Keep old keys available for migration. Decode legacy ciphertext with its original library and re-encrypt it before switching packages.',
+                    'code'  => <<<'PHP'
+                        $token = sString('Order 42')->aesEncrypt()->value();
+                        try {
+                            sString($token)->aesDecrypt('wrong context');
+                        } catch (Sirius\Utils\Exceptions\EncryptionException $error) {
+                            echo 'Cannot decrypt this value.';
+                        }
+                        PHP,
+                ],
+                'fragment' => [
+                    'title' => 'Recognize a phone fragment',
+                    'body'  => 'isPhoneNumberFragment(): bool checks for at least one ASCII digit. Spaces, parentheses, plus signs and hyphens are allowed anywhere. This does not validate a complete number and works without the phone library.',
+                    'code'  => <<<'PHP'
+                        sString('+62')->isPhoneNumberFragment(); // true
+                        sString('(021) 123-456')->isPhoneNumberFragment(); // true
+                        sString('---')->isPhoneNumberFragment(); // false
+                        sString('123abc')->isPhoneNumberFragment(); // false
+                        PHP,
+                ],
+                'phone-setup' => [
+                    'language' => 'shell',
+                    'title'    => 'Install phone support',
+                    'body'     => 'Full parsing, validation and formatting require the optional PHP port of libphonenumber. Run the Composer command in the consuming Laravel application. Without it, toPhoneNumber() and sanitizePhoneNumber() throw Sirius\Utils\Exceptions\MissingDependencyException. Other helpers still work.',
+                    'code'     => <<<'PHP'
+                        composer require giggsey/libphonenumber-for-php
+                        PHP,
+                ],
+                'phone-format' => [
+                    'title' => 'Format a phone number',
+                    'body'  => 'toPhoneNumber(bool $zeroPrefix = false, ?string $countryCode = null) returns a SiriusString. Use an ISO alpha-2 region such as ID or US to parse local numbers. If omitted, sirius-utils.country_code defaults to ID. An international prefix identifies the number’s own region. Invalid regions and invalid numbers throw InvalidInputException. Set zeroPrefix to true for national formatting. Countries such as the US do not add a leading zero.',
+                    'code'  => <<<'PHP'
+                        $phone = sString('081234567890');
+                        $phone->toPhoneNumber(false, 'ID')->value(); // "+62 812-3456-7890"
+                        $phone->toPhoneNumber(true, 'ID')->value(); // "0812-3456-7890"
+                        sString('2025550123')->toPhoneNumber(true, 'US')->value(); // "(202) 555-0123"
+                        PHP,
+                ],
+                'phone-digits' => [
+                    'title' => 'Keep only phone digits',
+                    'body'  => 'sanitizePhoneNumber(bool $zeroPrefix = false, ?string $countryCode = null) validates the number using the same region and exception rules. It returns a SiriusString with digits only. The default includes the calling code without a plus sign. National mode follows local prefix rules. Extensions are excluded.',
+                    'code'  => <<<'PHP'
+                        $phone = sString('+62 812-3456-7890');
+                        $phone->sanitizePhoneNumber()->value(); // "6281234567890"
+                        $phone->sanitizePhoneNumber(true)->value(); // "081234567890"
+                        sString('61234567')->sanitizePhoneNumber(true, 'SG')->value(); // "61234567"
+                        PHP,
+                ],
+            ],
         ],
         'array' => [
             'title'       => 'Array',
