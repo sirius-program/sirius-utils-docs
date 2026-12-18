@@ -8,7 +8,7 @@ return [
             'title'       => 'Introduction',
             'icon'        => 'book-open',
             'description' => 'Sirius Utils is a collection of helpers for everyday tasks in Laravel applications.',
-            'body'        => 'Start with the immutable wrappers to try the shared API. Explore the String, Array, Number and Date & Time categories for package helpers. Other categories use PHP and Laravel examples until their helpers are ready.',
+            'body'        => 'Start with the immutable wrappers to try the shared API. Explore String, Array, Number, Date & Time and Sirius Utilities for package helpers. Other categories use PHP and Laravel examples until their helpers are ready.',
         ],
         'installation' => [
             'language'    => 'shell',
@@ -93,7 +93,7 @@ return [
                 ],
                 'errors' => [
                     'title' => 'Handle errors',
-                    'body'  => 'Catch Sirius\Utils\Exceptions\InvalidInputException for invalid factory or map inputs. ConversionException covers unsupported conversions and JSON errors. Phone and encryption helpers use MissingDependencyException and EncryptionException. ExternalServiceException is reserved for external APIs.',
+                    'body'  => 'Catch Sirius\Utils\Exceptions\InvalidInputException for invalid factory or map inputs. ConversionException covers unsupported conversions and JSON errors. Phone and encryption helpers use MissingDependencyException and EncryptionException. Country lookups raise ExternalServiceException for service failures.',
                     'code'  => <<<'PHP'
                         try {
                             sString('1,50')->asNumber();
@@ -524,6 +524,129 @@ return [
                         $week = SiriusDateTime::getAllDays($formatter, 'EEEE', SiriusDateTime::START_WITH_MONDAY);
                         array_keys($week); // [1, 2, 3, 4, 5, 6, 7]
                         $week[1]; // "Senin"
+                        PHP,
+                ],
+            ],
+        ],
+        'utilities' => [
+            'title'       => 'Sirius Utilities',
+            'icon'        => 'globe-alt',
+            'color'       => '#0d9488',
+            'description' => 'Measure distances, normalize nested values and look up country details.',
+            'body'        => 'Measure a one-degree arc along the equator.',
+            'code'        => 'round(\Sirius\Utils\Sirius::calculateDistanceInMeters(0, 0, 0, 1), 2);',
+            'result'      => '111194.93',
+            'topics'      => [
+                'distance' => [
+                    'title'  => 'Measure distance in meters',
+                    'output' => ['111194.93', '222389.85'],
+                    'body'   => 'calculateDistanceInMeters(float $latitudeFrom, float $longitudeFrom, float $latitudeTo, float $longitudeTo, float $earthRadius = 6371000): float uses the Haversine formula for the shortest arc on a sphere. Supply degrees and a radius in meters. The result is unrounded. Latitudes outside ±90, longitudes outside ±180, nonfinite values and nonpositive radii throw InvalidInputException.',
+                    'code'   => <<<'PHP'
+                        use Sirius\Utils\Sirius;
+                        $meters = Sirius::calculateDistanceInMeters(0, 0, 0, 1);
+                        round($meters, 2); // 111194.93
+                        round(sirius()->calculateDistanceInMeters(0, 179, 0, -179), 2); // 222389.85
+                        Sirius::calculateDistanceInMeters(0, 0, 0, 90, earthRadius: 2); // π
+                        PHP,
+                ],
+                'blank' => [
+                    'title' => 'Normalize blank values',
+                    'body'  => 'setNullIfBlank(mixed $data, bool $keepZero = false, bool $keepEmptyArray = false, bool $keepEmptyString = false): mixed walks nested arrays and preserves keys. It replaces 0, 0.0, "0", empty arrays, empty strings and whitespace-only strings with null. It leaves objects, booleans and nonblank values unchanged.',
+                    'code'  => <<<'PHP'
+                        use Sirius\Utils\Sirius;
+                        $data = [0, 1, '', 2, null, 3, ['', 2, []]];
+                        Sirius::setNullIfBlank($data);
+                        // [null, 1, null, 2, null, 3, [null, 2, null]]
+                        sirius(['active' => false, 'email' => ' '])->setNullIfBlank();
+                        // ['active' => false, 'email' => null]
+                        PHP,
+                ],
+                'flags' => [
+                    'title' => 'Keep selected values',
+                    'body'  => 'Each flag applies at every level. keepZero preserves numeric zero and the exact string "0". keepEmptyArray preserves empty arrays. keepEmptyString preserves empty and whitespace-only strings, including their original spacing.',
+                    'code'  => <<<'PHP'
+                        use Sirius\Utils\Sirius;
+                        $data = ['0', [], ' '];
+                        sirius($data)->setNullIfBlank(keepZero: true); // ['0', null, null]
+                        Sirius::setNullIfBlank($data, keepEmptyArray: true); // [null, [], null]
+                        Sirius::setNullIfBlank($data, keepEmptyString: true); // [null, null, ' ']
+                        Sirius::setNullIfBlank($data, true, true, true); // ['0', [], ' ']
+                        PHP,
+                ],
+                'country' => [
+                    'title' => 'Look up a country',
+                    'body'  => 'Set REST_COUNTRIES_API_KEY in the server environment and refresh cached configuration. getCountry(string $countryCode): array trims and uppercases an ISO alpha-2 or alpha-3 code. Laravel sends the key as a bearer token to the REST Countries v5 API. Keep it out of URLs, examples and request logs. Publish settings with php artisan vendor:publish --tag=sirius-utils-config.',
+                    'code'  => <<<'PHP'
+                        use Sirius\Utils\Sirius;
+                        $country = Sirius::getCountry('id');
+                        $country['names']['common']; // "Indonesia"
+                        $country['codes']['alpha_2']; // "ID"
+                        $country['codes']['alpha_3']; // "IDN"
+                        PHP,
+                ],
+                'response' => [
+                    'title' => 'Read the country record',
+                    'body'  => 'The helper returns the single matching record inside data.objects, including any additional fields provided by the service. It checks the requested code and a nonblank common name. Use the nested keys directly. See https://restcountries.com/docs/countries for the full field reference.',
+                    'code'  => <<<'PHP'
+                        use Sirius\Utils\Facades\Sirius;
+                        $country = Sirius::getCountry('IDN');
+                        $country['region'] ?? null; // "Asia"
+                        $country['names']['common']; // "Indonesia"
+                        PHP,
+                ],
+                'cache' => [
+                    'title' => 'Cache and refresh a country',
+                    'body'  => 'Only valid records are cached. By default the key sirius-country-{CODE} lasts forever in the default Laravel cache store. ID and IDN have separate entries. A valid hit needs no HTTP request or API key. forgetCountry(string $countryCode): bool removes one entry from the configured store. The next lookup fetches it again.',
+                    'code'  => <<<'PHP'
+                        use Sirius\Utils\Sirius;
+                        Sirius::getCountry('id'); // Stores sirius-country-ID
+                        Sirius::getCountry('ID'); // Reads the same entry
+                        Sirius::forgetCountry('ID'); // Removes sirius-country-ID
+                        PHP,
+                ],
+                'settings' => [
+                    'title' => 'Configure caching and retries',
+                    'body'  => 'In config/sirius-utils.php, countries.enabled controls cache reads and writes. Set it to false to request fresh data every time. store defaults to null for the Laravel default store. ttl is null for indefinite storage or a positive integer in seconds. timeout is a positive integer in seconds per attempt, default 10. retries defaults to 2 extra attempts. Choose 0–3 for connection failures and HTTP 5xx responses. Authentication and rate limit errors are returned immediately.',
+                    'code'  => <<<'PHP'
+                        // Example overrides inside the countries configuration array
+                        'enabled' => true,
+                        'store' => null,
+                        'ttl' => 3600,
+                        'timeout' => 5,
+                        'retries' => 1,
+                        PHP,
+                ],
+                'errors' => [
+                    'title' => 'Handle lookup errors',
+                    'body'  => 'InvalidInputException signals an invalid code or configuration value. ExternalServiceException covers missing credentials, connection failures, rejected credentials (401 or 403), a missing country (404), rate limits (429) and invalid responses. The exception code carries the HTTP error status when available. Failed responses are never cached.',
+                    'code'  => <<<'PHP'
+                        use Sirius\Utils\Exceptions\ExternalServiceException;
+                        use Sirius\Utils\Sirius;
+                        try {
+                            $country = Sirius::getCountry('ID');
+                        } catch (ExternalServiceException $error) {
+                            if ($error->getCode() !== 404) {
+                                throw $error;
+                            }
+                            $country = null;
+                        }
+                        PHP,
+                ],
+                'testing' => [
+                    'title' => 'Test without network access',
+                    'body'  => 'In a Laravel test, prevent stray requests and fake the exact v5 endpoint. Disable caching for this test so that an existing record cannot mask a missing request. Use a dummy token and provide the same nested data.objects list as the API.',
+                    'code'  => <<<'PHP'
+                        use Illuminate\Support\Facades\Http;
+                        use Sirius\Utils\Sirius;
+                        Http::preventStrayRequests();
+                        config(['sirius-utils.countries.api_key' => 'test-only', 'sirius-utils.countries.enabled' => false]);
+                        $record = ['codes' => ['alpha_2' => 'ID'], 'names' => ['common' => 'Indonesia']];
+                        Http::fake([
+                            'https://api.restcountries.com/countries/v5/codes.alpha_2/ID' =>
+                                Http::response(['data' => ['objects' => [$record]]]),
+                        ]);
+                        Sirius::getCountry('id')['names']['common']; // "Indonesia"
+                        Http::assertSentCount(1);
                         PHP,
                 ],
             ],

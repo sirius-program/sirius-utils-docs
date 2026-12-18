@@ -1,6 +1,6 @@
 # Sirius Utils implementation plan
 
-**Status** — Phases 1–6 complete. Phase 7 has not started.
+**Status** — Phases 1–7 complete. Phase 8 has not started.
 
 Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install it locally in this Laravel documentation project. Maintain this file as the shared progress checklist. Version numbers, tags, releases and publication belong to the project owner and are outside this plan.
 
@@ -107,15 +107,15 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 
 ### 7.1 Local operations
 
-- [ ] Implement `calculateDistanceInMeters($latitudeFrom, $longitudeFrom, $latitudeTo, $longitudeTo, $earthRadius = 6371000): float` using Haversine. Validate finite coordinates, latitude ±90, longitude ±180 and a positive radius. Test identical points, symmetry, date-line crossings, near-antipodal points and custom radii without automatic rounding.
-- [ ] Implement recursive `setNullIfBlank(mixed $data, bool $keepZero = false, bool $keepEmptyArray = false, bool $keepEmptyString = false): mixed`. Convert numeric zero, string zero, empty arrays, empty strings and whitespace to null unless preserved. Retain booleans, objects, nonblank values and array keys.
-- [ ] Test each flag independently and together. Verify the supplied nested example yields `[null, 1, null, 2, null, 3, [null, 2, null]]`.
+- [x] Implement `calculateDistanceInMeters($latitudeFrom, $longitudeFrom, $latitudeTo, $longitudeTo, $earthRadius = 6371000): float` using Haversine. Validate finite coordinates, latitude ±90, longitude ±180 and a positive radius. Test identical points, symmetry, date-line crossings, near-antipodal points and custom radii without automatic rounding.
+- [x] Implement recursive `setNullIfBlank(mixed $data, bool $keepZero = false, bool $keepEmptyArray = false, bool $keepEmptyString = false): mixed`. Convert numeric zero, string zero, empty arrays, empty strings and whitespace to null unless preserved. Retain booleans, objects, nonblank values and array keys.
+- [x] Test each flag independently and together. Verify the supplied nested example yields `[null, 1, null, 2, null, 3, [null, 2, null]]`.
 
 ### 7.2 Country details
 
-- [ ] Implement `getCountry(string $countryCode): array` using Laravel HTTP Client and REST Countries. Normalize alpha-2 and alpha-3 codes to uppercase. Require a configured API key for requests and use bearer authentication. Document the response shape and keep credentials out of logs.
-- [ ] Cache only validated successful country responses under `sirius-country-{CODE}`, forever by default. Support configurable TTL, cache store, disabled caching, timeout and bounded retries. Implement `forgetCountry()`.
-- [ ] Use HTTP fakes and prevent stray network requests. Verify missing credentials, invalid codes, authentication errors, missing countries, rate limits, timeouts, malformed payloads, cache hits, expiry and invalidation. No real API key is required for tests.
+- [x] Implement `getCountry(string $countryCode): array` using Laravel HTTP Client and REST Countries. Normalize alpha-2 and alpha-3 codes to uppercase. Require a configured API key for requests and use bearer authentication. Document the response shape and keep credentials out of logs.
+- [x] Cache only validated successful country responses under `sirius-country-{CODE}`, forever by default. Support configurable TTL, cache store, disabled caching, timeout and bounded retries. Implement `forgetCountry()`.
+- [x] Use HTTP fakes and prevent stray network requests. Verify missing credentials, invalid codes, authentication errors, missing countries, rate limits, timeouts, malformed payloads, cache hits, expiry and invalidation. No real API key is required for tests.
 
 ## Phase 8 — Integration and acceptance
 
@@ -149,3 +149,6 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 | 6 Array helpers | Windows, PHP 8.5 / Laravel 13 | composer test passed 143 tests with 545 assertions. Verified key selection, collection macros, immutable exports, iteration, read-only offsets and JSON. | Three optional phone tests skipped. PHP 8.4, other matrix combinations and Linux-only Peck remain unverified locally. |
 | 6 Compatibility | Isolated Windows copy, PHP 8.3 / Laravel 12 with libphonenumber | composer test passed 145 tests with 556 assertions. | Only the missing-dependency phone test skipped. |
 | 6 Documentation | Windows, PHP 8.5 / Laravel 13 | composer test passed 23 tests with 245 assertions. Production build passed. Chromium verified seven sections and links, highlighting, copy feedback, JSON output, Livewire navigation and the 320px layout. | Vite reported a chunk size warning. Remote CI has not run. |
+| 7 Sirius utilities | Windows, PHP 8.5 / Laravel 13 | composer test passed 193 tests with 695 assertions, including 50 utility tests. HTTP fakes covered REST Countries v5, caching and failures with stray requests blocked. | Three optional phone tests skipped. A Windows service manifest write failed on the first parallel run. Both Pest and composer test passed on rerun. No live API call was made. |
+| 7 Compatibility | Isolated Windows copy, PHP 8.3 / Laravel 12 with libphonenumber | composer test passed 195 tests with 706 assertions. | Missing-dependency test skipped. PHP 8.4, other matrix combinations and Linux-only Peck remain unverified locally. |
+| 7 Documentation | Windows, PHP 8.5 / Laravel 13 | composer test passed 25 tests with 281 assertions. Production build passed. Chromium verified nine sections and links, copy feedback, highlighting, distance outputs, Livewire navigation and 320px layout. | Vite reported a chunk size warning. Remote CI has not run. |
