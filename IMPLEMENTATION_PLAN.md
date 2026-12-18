@@ -1,6 +1,6 @@
 # Sirius Utils implementation plan
 
-**Status** — Phases 1–4 complete. Phase 5 has not started.
+**Status** — Phases 1–5 complete. Phase 6 has not started.
 
 Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install it locally in this Laravel documentation project. Maintain this file as the shared progress checklist. Version numbers, tags, releases and publication belong to the project owner and are outside this plan.
 
@@ -91,11 +91,11 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 
 ## Phase 5 — Date and time helpers
 
-- [ ] Accept date strings, supported numeric inputs, DateTimeInterface and Carbon. Store CarbonImmutable internally. Respect explicit timezones, otherwise use the app timezone. Reject impossible dates. Provide explicit `fromTimestamp()` to avoid numeric ambiguity.
-- [ ] Implement `format(string $format = 'Y-m-d H:i:s')` and terminal `toCarbon(): Carbon\Carbon` returning an independent mutable copy. Test timezone conversion, leap days, DST boundaries and original input preservation.
-- [ ] Implement `toLongMonth()`, `toShortMonth()`, `toLongDay()` and `toShortDay()` using the active locale. Support month numbers 1–12 and ISO weekdays 1–7, Monday through Sunday. Test numeric and date inputs, localized names and out-of-range values.
-- [ ] Implement static `getAllMonths($formatter, $format)` and `getAllDays($formatter, $format, $startingDay)`. Create the default IntlDateFormatter at runtime with the active locale, FULL date and NONE time. Default to ICU `MMMM` for months and `EEEE` for days.
-- [ ] Preserve numeric keys. Return months keyed 1–12 and weekdays keyed by ISO number. Default to START_WITH_SUNDAY with key order 7, 1–6. Support START_WITH_MONDAY with order 1–7. Test custom formatters and patterns without mutating caller state.
+- [x] Accept date strings, supported numeric inputs, DateTimeInterface and Carbon. Store CarbonImmutable internally. Respect explicit timezones, otherwise use the app timezone. Reject impossible dates. Provide explicit `fromTimestamp()` to avoid numeric ambiguity.
+- [x] Implement `format(string $format = 'Y-m-d H:i:s')` and terminal `toCarbon(): Carbon\Carbon` returning an independent mutable copy. Test timezone conversion, leap days, DST boundaries and original input preservation.
+- [x] Implement `toLongMonth()`, `toShortMonth()`, `toLongDay()` and `toShortDay()` using the active locale. Support month numbers 1–12 and ISO weekdays 1–7, Monday through Sunday. Test numeric and date inputs, localized names and out-of-range values.
+- [x] Implement static `getAllMonths($formatter, $format)` and `getAllDays($formatter, $format, $startingDay)`. Create the default IntlDateFormatter at runtime with the active locale, FULL date and NONE time. Default to ICU `MMMM` for months and `EEEE` for days.
+- [x] Preserve numeric keys. Return months keyed 1–12 and weekdays keyed by ISO number. Default to START_WITH_SUNDAY with key order 7, 1–6. Support START_WITH_MONDAY with order 1–7. Test custom formatters and patterns without mutating caller state.
 
 ## Phase 6 — Array helpers
 
@@ -143,3 +143,6 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 | 4 Documentation | Windows, PHP 8.5 / Laravel 13 | composer test passed with 21 tests and 192 assertions. Production build passed. Chromium verified ten sections and links, highlighted code, copy feedback, currency outputs, Livewire navigation and 320px layout. | Vite reported a chunk size warning. Remote CI has not run. |
 | 4 Indonesian zero | PHP 8.3 / ICU 72.1 and PHP 8.5 / ICU 77.1 | Five regression cases failed before the fix on ICU 72.1. Both environments now spell zero as nol. Package composer test passed 116 and 114 tests respectively. Docs passed 21 tests, the build and a Chromium check. | Phone dependency skips as above. ICU still determines the decimal separator. |
 | 4 Indonesian decimal separator | PHP 8.3 / ICU 72.1 and PHP 8.5 / ICU 77.1 | Normalized titik to koma. Compared 40,002 spell() outputs per locale for id, id_ID, en and en_US. All matched across both environments. Package composer test passed 117 and 115 tests respectively. Docs passed 21 tests, production build and Chromium check. | Optional phone skips as above. The comparison covers sampled inputs and locales only. |
+| 5 Date and time | Windows, PHP 8.5 / Laravel 13, ICU 77.1 | composer test passed 134 tests with 500 assertions, including 19 date tests covering timezone handling, DST, immutable chains and localized calendar lists. | Three optional phone tests skipped. PHP 8.4, other matrix combinations and Linux-only Peck remain unverified locally. |
+| 5 Compatibility | Isolated Windows copy, PHP 8.3 / Laravel 12, ICU 72.1 with libphonenumber | composer test passed 136 tests with 511 assertions. | Only the missing-dependency phone test skipped. |
+| 5 Documentation | Windows, PHP 8.5 / Laravel 13 | composer test passed 22 tests with 220 assertions. Production build passed. Chromium verified eight sections and links, highlighting, copy feedback, Livewire navigation and the 320px layout. | Vite reported a chunk size warning. Remote CI has not run. |

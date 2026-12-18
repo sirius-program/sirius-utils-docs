@@ -8,7 +8,7 @@ return [
             'title'       => 'Introduction',
             'icon'        => 'book-open',
             'description' => 'Sirius Utils is a collection of helpers for everyday tasks in Laravel applications.',
-            'body'        => 'Start with the immutable wrappers to try the shared API. Explore the String and Number categories for package helpers. Other categories use PHP and Laravel examples until their helpers are ready.',
+            'body'        => 'Start with the immutable wrappers to try the shared API. Explore the String, Number and Date & Time categories for package helpers. Other categories use PHP and Laravel examples until their helpers are ready.',
         ],
         'installation' => [
             'language'    => 'shell',
@@ -345,10 +345,101 @@ return [
             'title'       => 'Date & Time',
             'icon'        => 'calendar-days',
             'color'       => '#e78113',
-            'description' => 'Work with dates, times, and intervals.',
-            'body'        => 'Calculate the due date seven days after a transaction.',
-            'code'        => "Illuminate\Support\Carbon::parse('2026-01-28')->addDays(7)->toDateString();",
-            'result'      => '2026-02-04',
+            'description' => 'Parse dates, preserve timezones and build localized calendar labels.',
+            'body'        => 'Start with an ISO date.',
+            'code'        => "sDateTime('2024-02-29')->toString();",
+            'result'      => '2024-02-29 00:00:00',
+            'topics'      => [
+                'input' => [
+                    'title' => 'Dates and timezones',
+                    'body'  => 'sDateTime() uses the current time. Supply YYYY-MM-DD, an ISO date with time, or a DateTimeInterface object such as Carbon. Explicit offsets and object timezones take priority over app.timezone. The wrapper keeps an immutable snapshot. Impossible dates, local times skipped by daylight saving and relative text raise InvalidInputException.',
+                    'code'  => <<<'PHP'
+                        sDateTime('2024-02-29')->toString(); // "2024-02-29 00:00:00"
+                        sDateTime('2024-02-29T18:00:00+07:00')->value()->timezoneName; // "+07:00"
+                        sDateTime(new DateTimeImmutable('2024-02-29', new DateTimeZone('UTC')));
+                        PHP,
+                ],
+                'timestamps' => [
+                    'title' => 'Unix timestamps',
+                    'body'  => 'Integers 1–12 are calendar indices. Use fromTimestamp(int $timestamp, DateTimeZone|string|null $timezone = null) for Unix seconds, including negative values. The default timezone is app.timezone. getOriginal() returns the supplied seconds. reset() restores the initial instant and timezone.',
+                    'code'  => <<<'PHP'
+                        use Sirius\Utils\Support\SiriusDateTime;
+                        $epoch = SiriusDateTime::fromTimestamp(0, 'Asia/Jakarta');
+                        $epoch->toString(); // "1970-01-01 07:00:00"
+                        $epoch->getOriginal(); // 0
+                        PHP,
+                ],
+                'format' => [
+                    'title' => 'Format a date',
+                    'body'  => 'format(string $format = \'Y-m-d H:i:s\') accepts PHP date patterns and returns a new wrapper. value(), toStr() and a string cast expose the formatted text. Each new format starts from the underlying date. A calendar index alone cannot be formatted as a full date.',
+                    'code'  => <<<'PHP'
+                        $date = sDateTime('2024-02-29T23:45:12+07:00');
+                        $label = $date->format('d/m/Y');
+                        $label->value(); // "29/02/2024"
+                        $label->format('H:i P')->toString(); // "23:45 +07:00"
+                        $label->getOriginal(); // "2024-02-29T23:45:12+07:00"
+                        PHP,
+                ],
+                'carbon' => [
+                    'title' => 'Convert to Carbon',
+                    'body'  => 'toCarbon() returns an independent mutable Carbon instance with the original timezone and microseconds. Convert the copy to a different timezone or use map() to keep working with an immutable chain. Both format() and toCarbon() throw InvalidInputException on a calendar index.',
+                    'code'  => <<<'PHP'
+                        $date = sDateTime('2024-02-29T23:45:12+07:00');
+                        $date->toCarbon()->utc()->format('H:i'); // "16:45"
+                        $date->format('H:i')->value(); // "23:45"
+                        $date->map(fn ($day) => $day->addDay())->format('Y-m-d')->value(); // "2024-03-01"
+                        PHP,
+                ],
+                'months' => [
+                    'title' => 'Month names',
+                    'body'  => 'toLongMonth() and toShortMonth() use the active Laravel locale when called. Pass a local date or an integer from 1 through 12. The wrapper retains the numeric index or date, so you can change the label without parsing text.',
+                    'code'  => <<<'PHP'
+                        app()->setLocale('en');
+                        sDateTime(2)->toLongMonth()->value(); // "February"
+                        sDateTime('2024-01-01')->toShortMonth()->value(); // "Jan"
+                        app()->setLocale('id');
+                        sDateTime(12)->toLongMonth()->value(); // "Desember"
+                        PHP,
+                ],
+                'weekdays' => [
+                    'title' => 'Weekday names',
+                    'body'  => 'toLongDay() and toShortDay() use ISO weekday numbers from Monday (1) through Sunday (7). For a date, the weekday follows its own timezone. Invalid indices throw InvalidInputException.',
+                    'code'  => <<<'PHP'
+                        app()->setLocale('en');
+                        sDateTime('2024-01-01')->toLongDay()->value(); // "Monday"
+                        sDateTime(6)->toShortDay()->value(); // "Sat"
+                        app()->setLocale('id');
+                        sDateTime(7)->toLongDay()->value(); // "Minggu"
+                        PHP,
+                ],
+                'lists' => [
+                    'title' => 'Build calendar lists',
+                    'body'  => 'getAllMonths() and getAllDays() return arrays for calendar menus. Both accept an optional IntlDateFormatter and an ICU pattern. Without a formatter, each call creates one with the active locale, FULL date style and NONE time style. Use MMMM for full month names and EEEE for full weekdays. Both are defaults. ICU patterns differ from the PHP patterns used by format().',
+                    'code'  => <<<'PHP'
+                        use Sirius\Utils\Support\SiriusDateTime;
+                        app()->setLocale('en');
+                        SiriusDateTime::getAllMonths()[2]; // "February"
+                        SiriusDateTime::getAllDays()[7]; // "Sunday"
+                        SiriusDateTime::getAllMonths(format: 'MMM')[2]; // "Feb"
+                        SiriusDateTime::getAllDays(format: 'EEE')[1]; // "Mon"
+                        PHP,
+                ],
+                'week-order' => [
+                    'title'  => 'Choose the first weekday',
+                    'output' => ['Sen', 'Senin'],
+                    'body'   => 'Months keep keys 1–12. Weekdays keep their ISO keys even when the iteration order changes. START_WITH_SUNDAY is the default. Pass START_WITH_MONDAY for a Monday-first calendar. Other values throw InvalidInputException. The helper clones your formatter before applying the pattern, preserving its timezone and settings.',
+                    'code'   => <<<'PHP'
+                        use Sirius\Utils\Support\SiriusDateTime;
+                        $formatter = new IntlDateFormatter('id_ID', IntlDateFormatter::FULL, IntlDateFormatter::NONE);
+                        $days = SiriusDateTime::getAllDays($formatter, 'EEE');
+                        array_keys($days); // [7, 1, 2, 3, 4, 5, 6]
+                        $days[1]; // "Sen"
+                        $week = SiriusDateTime::getAllDays($formatter, 'EEEE', SiriusDateTime::START_WITH_MONDAY);
+                        array_keys($week); // [1, 2, 3, 4, 5, 6, 7]
+                        $week[1]; // "Senin"
+                        PHP,
+                ],
+            ],
         ],
         'file' => [
             'title'       => 'File',

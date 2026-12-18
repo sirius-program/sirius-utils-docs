@@ -37,7 +37,7 @@
                     </x-sirius::button>
                     <x-sirius::button as="a" href="#example" variant="outline" size="lg">View examples</x-sirius::button>
                 </div>
-                <p class="mt-5 text-xs">Try the String and Number helpers now. The other categories feature PHP and Laravel examples.</p>
+                <p class="mt-5 text-xs">Try the String, Number and Date & Time helpers now. The other categories feature PHP and Laravel examples.</p>
                 <p class="mt-8 flex items-center gap-4 text-xs font-semibold">
                     PHP <span aria-hidden="true">·</span> Laravel <span aria-hidden="true">·</span> Livewire
                 </p>
