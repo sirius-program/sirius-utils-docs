@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "97438c89183cc5f79c4fdf1aaea2872c",
+    "content-hash": "73510413a780559007c8119fdd52c016",
     "packages": [
         {
             "name": "blade-ui-kit/blade-heroicons",
@@ -3753,7 +3753,7 @@
             "dist": {
                 "type": "path",
                 "url": "../sirius-utils",
-                "reference": "3d3f7de769f6afe9542365a65eed51e47f33bc94"
+                "reference": "7fbe9be98af8fc92d58dbb81fb34d98f22715813"
             },
             "require": {
                 "brick/math": "^0.14 || ^1.0",
@@ -3776,8 +3776,10 @@
                 "larastan/larastan": "^3.9",
                 "laravel/pint": "^1.24",
                 "orchestra/testbench": "^10.11 || ^11.0",
+                "peckphp/peck": "^0.3.0",
                 "pestphp/pest": "^4.0",
-                "pestphp/pest-plugin-laravel": "^4.0"
+                "pestphp/pest-plugin-laravel": "^4.0",
+                "rector/rector": "^2.9"
             },
             "suggest": {
                 "giggsey/libphonenumber-for-php": "Optional dependency for phone number validation and formatting."
@@ -3801,20 +3803,47 @@
                 }
             },
             "scripts": {
+                "lint": [
+                    "pint --parallel"
+                ],
                 "lint:check": [
-                    "pint --test"
+                    "pint --parallel --test"
+                ],
+                "ci:check": [
+                    "Composer\\Config::disableProcessTimeout",
+                    "@test"
                 ],
                 "types:check": [
-                    "phpstan analyse --memory-limit=1G"
+                    "phpstan analyse --memory-limit=2G"
+                ],
+                "typos:check": [
+                    "peck"
+                ],
+                "typos": [
+                    "peck --ignore-all"
+                ],
+                "refactor:check": [
+                    "rector --dry-run"
+                ],
+                "refactor": [
+                    "rector"
                 ],
                 "test": [
-                    "@lint:check",
-                    "@types:check",
-                    "pest"
+                    "@php test.php"
                 ]
             },
             "license": [
                 "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Sirius: Code",
+                    "role": "Author"
+                },
+                {
+                    "name": "Fathul Husnan",
+                    "role": "Contributor"
+                }
             ],
             "description": "Immutable data helpers for Laravel applications.",
             "transport-options": {

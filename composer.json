@@ -23,7 +23,11 @@
             "type": "path",
             "url": "../sirius-utils",
             "options": {
-                "symlink": true
+                "symlink": true,
+                "reference": "config",
+                "versions": {
+                    "sirius/utils": "dev-main"
+                }
             }
         }
     ],

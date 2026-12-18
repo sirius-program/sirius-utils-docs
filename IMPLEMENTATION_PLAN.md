@@ -6,6 +6,7 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 
 ## How to use this checklist
 
+- Use four spaces per indentation level in all source and configuration files, including YAML and GitHub Actions workflows. Do not use tabs for indentation.
 - Work in phase order. First obtain explicit implementation approval.
 - For **each feature**, write focused Pest tests, implement the behavior, then immediately update its English documentation and runnable examples in `sirius-utils-docs`. Apply the same rule to subsequent changes.
 - Check a task only after its behavior, tests and documentation are verified. Check completed tasks individually as work progresses. Leave blocked tasks open and record the blocker next to them.
