@@ -51,11 +51,11 @@
                     <span>your-laravel-app</span><span>zsh</span>
                 </x-slot:header>
                 <p class="text-(--sir-color-muted)"># Start Laravel Tinker</p>
-                <p class="mt-2 font-semibold"><span class="text-(--sir-color-primary)">$</span> php artisan tinker</p>
+                <x-code-block text="php artisan tinker" language="shell" prompt="$"/>
                 @foreach(['string', 'number'] as $key)
                     <div class="mt-5 border-t border-(--sir-color-border) pt-4">
                         <p class="text-(--sir-color-muted)"># {{ $helpers[$key]['body'] }}</p>
-                        <p class="my-1"><span class="text-(--sir-color-primary)">&gt;</span> {{ $helpers[$key]['code'] }}</p>
+                        <x-code-block :text="$helpers[$key]['code']" prompt=">"/>
                         <p class="text-emerald-700 dark:text-emerald-300">= "{{ $helpers[$key]['result'] }}"</p>
                     </div>
                 @endforeach

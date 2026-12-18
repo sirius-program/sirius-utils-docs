@@ -3753,7 +3753,7 @@
             "dist": {
                 "type": "path",
                 "url": "../sirius-utils",
-                "reference": "7fbe9be98af8fc92d58dbb81fb34d98f22715813"
+                "reference": "089f215db08bb8166fcebd88b0c8a8c2b53ff6ee"
             },
             "require": {
                 "brick/math": "^0.14 || ^1.0",
@@ -3793,6 +3793,9 @@
                 }
             },
             "autoload": {
+                "files": [
+                    "src/helpers.php"
+                ],
                 "psr-4": {
                     "Sirius\\Utils\\": "src/"
                 }

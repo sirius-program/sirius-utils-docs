@@ -23,6 +23,7 @@ class Documentation extends Component
         $page = $pages[$this->slug] ?? null;
         $sections = match (true) {
             $page === null         => ['intro' => 'About Sirius Utils'],
+            isset($page['topics']) => array_map(fn (array $topic) => $topic['title'], $page['topics']),
             isset($page['result']) => ['example' => 'PHP / Laravel example', 'result' => 'Result'],
             isset($page['code'])   => ['example' => 'Terminal'],
             default                => ['status' => 'Development status'],

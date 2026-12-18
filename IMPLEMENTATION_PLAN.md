@@ -1,6 +1,6 @@
 # Sirius Utils implementation plan
 
-**Status** — Phase 1 complete. Phase 2 has not started.
+**Status** — Phases 1 and 2 complete. Phase 3 has not started.
 
 Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install it locally in this Laravel documentation project. Maintain this file as the shared progress checklist. Version numbers, tags, releases and publication belong to the project owner and are outside this plan.
 
@@ -32,8 +32,8 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 
 ## Phase 2 — Shared API and immutable wrappers
 
-- [ ] Create `Support\SiriusString`, `Support\SiriusNumber`, `Support\SiriusDateTime` and `Support\SiriusArray`. Extract shared contracts and concerns only for common behavior.
-- [ ] Implement the root `Sirius` entry point, Laravel facade, container bindings and autoloaded global helpers. Test every entry point against the same factories.
+- [x] Create `Support\SiriusString`, `Support\SiriusNumber`, `Support\SiriusDateTime` and `Support\SiriusArray`. Extract shared contracts and concerns only for common behavior.
+- [x] Implement the root `Sirius` entry point, Laravel facade, container bindings and autoloaded global helpers. Test every entry point against the same factories.
 
 | Wrapper | Factory | Global helper | Facade and instance method |
 | --- | --- | --- | --- |
@@ -42,13 +42,13 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 | SiriusDateTime | make | sDateTime | dateTime |
 | SiriusArray | make | sArray | array |
 
-- [ ] Support both `sirius($data)->string()` and `sirius()->string($data)`, with equivalent forms for the other wrappers. Explicit method arguments take precedence over stored input. Distinguish omitted arguments from explicit null. Prevent state leakage across requests or separate calls.
-- [ ] Implement immutable transformations, `value()`, `getOriginal()` and `reset()`. Test branching chains, original input preservation, defensive copies of mutable dates and reset after multiple transformations.
-- [ ] Implement `toString()`, `__toString()` and `toStr(): Illuminate\Support\Stringable`. Use JSON for arrays and surface encoding errors. Keep Laravel static utilities separate from wrapped values.
-- [ ] Implement valid cross-wrapper conversions through `asString()`, `asNumber()`, `asDateTime()` and `asArray()`. The converted value becomes the new original. Document supported input pairs and reject ambiguous conversions.
-- [ ] Add typed exceptions for invalid inputs, failed conversions, unavailable dependencies, encryption failures and external services. Boolean predicates return false on non-matches.
-- [ ] Implement chainable `dump()`, terminating `dd()` and safe `__debugInfo()` with Symfony VarDumper. Verify termination in a subprocess and redact sensitive encryption data, original plaintext and credentials from debug output.
-- [ ] Prepare opt-in Laravel Stringable and Collection macros, disabled by default. Register only implemented methods, preserve existing macros and test both configuration states.
+- [x] Support both `sirius($data)->string()` and `sirius()->string($data)`, with equivalent forms for the other wrappers. Explicit method arguments take precedence over stored input. Distinguish omitted arguments from explicit null. Prevent state leakage across requests or separate calls.
+- [x] Implement immutable transformations, `value()`, `getOriginal()` and `reset()`. Test branching chains, original input preservation, defensive copies of mutable dates and reset after multiple transformations.
+- [x] Implement `toString()`, `__toString()` and `toStr(): Illuminate\Support\Stringable`. Use JSON for arrays and surface encoding errors. Keep Laravel static utilities separate from wrapped values.
+- [x] Implement valid cross-wrapper conversions through `asString()`, `asNumber()`, `asDateTime()` and `asArray()`. The converted value becomes the new original. Document supported input pairs and reject ambiguous conversions.
+- [x] Add typed exceptions for invalid inputs, failed conversions, unavailable dependencies, encryption failures and external services. Boolean predicates return false on non-matches.
+- [x] Implement chainable `dump()`, terminating `dd()` and safe `__debugInfo()` with Symfony VarDumper. Verify termination in a subprocess and redact sensitive encryption data, original plaintext and credentials from debug output.
+- [x] Prepare opt-in Laravel Stringable and Collection macros, disabled by default. Register only implemented methods, preserve existing macros and test both configuration states.
 
 ## Phase 3 — String helpers
 
@@ -133,3 +133,5 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 | 1.1 Package | Windows, PHP 8.3.37 and 8.5.13, Laravel 13.48.0, no phone library | Composer resolved on PHP 8.3. Both composer test runs passed Pint, Larastan and 3 Pest tests with 14 assertions. | PHP 8.4 and remaining combinations are configured in CI but have not run locally. |
 | 1.1 Compatibility | Isolated Windows checkout, PHP 8.3.37, Laravel 12.77.0 with libphonenumber | composer test passed with 3 tests and 14 assertions. | Remote GitHub Actions has not run. |
 | 1.2 Integration | PHP 8.5.13, Laravel 13.48.0, Windows junction | composer test passed Pint, PHPStan and 11 Pest tests with 71 assertions. Verified provider discovery, source identity, cached config, both publishing tags, production build and Chromium navigation on desktop and mobile. | Remote docs CI requires a readable sibling repository. |
+| 2 Package | Windows, PHP 8.5.13 / Laravel 13 and isolated PHP 8.3.37 / Laravel 12 with the phone library | Both composer test runs passed Pint, Larastan, Rector and 26 tests with 148 assertions. Verified metadata-only dumps and dd termination in a subprocess. | PHP 8.4, the remaining matrix combinations and Linux-only Peck have not run locally. |
+| 2 Documentation | Windows, PHP 8.5.13 / Laravel 13 | composer test passed 13 tests with 105 assertions. Production build passed. Chromium verified all nine guide links and sections, desktop and 360px layouts, and Livewire navigation between Installation, Immutable wrappers and String. | GitHub Actions has not run locally. |
