@@ -1,51 +1,74 @@
-name: tests
+name: Sirius Utils Docs CI
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
+    push:
+    pull_request:
+    workflow_dispatch:
 
 permissions:
-  contents: read
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
 
 jobs:
-  ci:
-    runs-on: ubuntu-latest
+    ci:
+        name: Build and test docs
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        defaults:
+            run:
+                working-directory: sirius-utils-docs
 
-    defaults:
-      run:
-        working-directory: sirius-utils-docs
+        steps:
+            -   name: Check out docs
+                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+                with:
+                    persist-credentials: false
+                    path: sirius-utils-docs
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          path: sirius-utils-docs
+            -   name: Check out sibling package
+                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+                with:
+                    repository: ${{ vars.SIRIUS_UTILS_REPOSITORY || format('{0}/sirius-utils', github.repository_owner) }}
+                    token: ${{ secrets.SIRIUS_UTILS_READ_TOKEN || github.token }}
+                    persist-credentials: false
+                    path: sirius-utils
 
-      - name: Checkout local package
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: ${{ vars.SIRIUS_UTILS_REPOSITORY || format('{0}/sirius-utils', github.repository_owner) }}
-          token: ${{ secrets.SIRIUS_UTILS_READ_TOKEN || github.token }}
-          persist-credentials: false
-          path: sirius-utils
+            -   uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+                with:
+                    php-version: '8.5'
+                    extensions: intl, mbstring, openssl, pdo_sqlite
+                    tools: composer:v2
+                    coverage: none
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
-        with:
-          php-version: '8.5'
-          tools: composer:v2
-          coverage: none
+            -   uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+                with:
+                    node-version: '22'
+                    cache: npm
+                    cache-dependency-path: sirius-utils-docs/package-lock.json
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '22'
+            -   name: Install Aspell for Peck
+                run: sudo apt-get update && sudo apt-get install -y aspell aspell-en
 
-      - name: Setup Application
-        run: composer setup
+            -   name: Install PHP dependencies and verify package link
+                run: |
+                    composer validate --strict
+                    composer install --prefer-dist --no-interaction --no-progress
+                    test vendor/sirius/utils -ef ../sirius-utils
 
-      - name: Run CI Checks
-        run: composer ci:check
+            -   name: Prepare Laravel
+                run: |
+                    cp .env.example .env
+                    php artisan key:generate --no-interaction
+                    touch database/database.sqlite
+                    php artisan migrate --force --no-interaction
+
+            -   name: Build frontend
+                run: |
+                    npm ci
+                    npm run build
+
+            -   name: Run documentation checks
+                run: composer ci:check
