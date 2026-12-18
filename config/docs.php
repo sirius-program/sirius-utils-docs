@@ -8,7 +8,7 @@ return [
             'title'       => 'Introduction',
             'icon'        => 'book-open',
             'description' => 'Sirius Utils is a collection of helpers for everyday tasks in Laravel applications.',
-            'body'        => 'Start with the immutable wrappers to try the shared API. Explore the String category for package helpers. Other categories use PHP and Laravel examples until their helpers are ready.',
+            'body'        => 'Start with the immutable wrappers to try the shared API. Explore the String and Number categories for package helpers. Other categories use PHP and Laravel examples until their helpers are ready.',
         ],
         'installation' => [
             'language'    => 'shell',
@@ -238,10 +238,108 @@ return [
             'title'       => 'Number',
             'icon'        => 'hashtag',
             'color'       => '#059669',
-            'description' => 'Format numbers, currencies, and percentages.',
-            'body'        => 'Format a price with thousands separators and two decimal places.',
-            'code'        => "number_format(12500, 2, '.', ',');",
-            'result'      => '12,500.00',
+            'description' => 'Parse localized input, round exact decimals and format money.',
+            'body'        => 'Read a price without losing its decimal places.',
+            'code'        => "sNumber('12500.00')->toDecimal();",
+            'result'      => '12500.00',
+            'topics'      => [
+                'parse' => [
+                    'title' => 'Parse localized input',
+                    'body'  => 'sNumber($data) accepts integers, finite floats and plain decimal strings with a dot. Use a string for money because a float can lose digits before it reaches the wrapper. SiriusNumber::parseLocalized(string $data, ?string $locale = null) accepts a complete localized decimal, checks grouping and returns a SiriusNumber with the normalized input as its original. InvalidInputException covers bad separators, trailing text and invalid locales.',
+                    'code'  => <<<'PHP'
+                        use Sirius\Utils\Support\SiriusNumber;
+                        SiriusNumber::parseLocalized('1.234,56', 'id_ID')->value(); // "1234.56"
+                        sNumber('9007199254740993.01')->toDecimal(); // "9007199254740993.01"
+                        PHP,
+                ],
+                'convert' => [
+                    'title' => 'Convert numbers',
+                    'body'  => 'toInt() truncates toward zero. toFloat() explicitly converts to a native float. Both return new wrappers. toNumber() returns an int or float, and toDecimal() returns an exact decimal string. Native conversions can lose precision and throw ConversionException on overflow or underflow. Use getOriginal() to recover the input.',
+                    'code'  => <<<'PHP'
+                        $price = sNumber('-12.90');
+                        $price->toInt()->value(); // -12
+                        $price->toFloat()->value(); // -12.9
+                        $price->toNumber(); // -12.9
+                        $price->toDecimal(); // "-12.90"
+                        PHP,
+                ],
+                'rounding' => [
+                    'title' => 'Round with signed precision',
+                    'body'  => 'round(int $decimal = 0) uses HALF_UP, so ties round away from zero. ceil() rounds toward positive infinity and floor() toward negative infinity with the same parameter. Negative precision rounds to tens, hundreds and larger units. Each returns a wrapper with a float for value() and the exact result for toDecimal(). Precision is limited to ±10,000 places.',
+                    'code'  => <<<'PHP'
+                        sNumber('1.005')->round(2)->value(); // 1.01
+                        sNumber(-1.25)->ceil()->value(); // -1.0
+                        sNumber(-1.25)->floor()->value(); // -2.0
+                        sNumber(1250)->round(-2)->value(); // 1300.0
+                        PHP,
+                ],
+                'cents' => [
+                    'title' => 'Convert cents',
+                    'body'  => 'toCent() multiplies by 100 and rounds fractional cents HALF_UP. Its value is an integer when it fits, otherwise a decimal string. fromCent() divides by 100 exactly. Both return new wrappers. The factor is always 100 regardless of currency.',
+                    'code'  => <<<'PHP'
+                        sNumber('12.50')->toCent()->value(); // 1250
+                        sNumber(1250)->fromCent()->toDecimal(); // "12.50"
+                        sNumber('-1.005')->toCent()->value(); // -101
+                        PHP,
+                ],
+                'roman' => [
+                    'title' => 'Roman numerals',
+                    'body'  => 'toRoman() accepts whole numbers from 1 through 3999. Zero, fractions, negatives and larger values throw InvalidInputException. The new wrapper displays uppercase numerals while retaining its numeric value for further operations.',
+                    'code'  => <<<'PHP'
+                        $roman = sNumber(1994)->toRoman();
+                        $roman->value(); // "MCMXCIV"
+                        $roman->toNumber(); // 1994
+                        PHP,
+                ],
+                'locale' => [
+                    'title' => 'Locale and currency settings',
+                    'body'  => 'Pass a locale such as id_ID or en-US. Otherwise the wrapper reads sirius-utils.currency_locale, then the active Laravel locale. For currency, the explicit code takes priority over sirius-utils.currency and the locale region. Both overrides default to null. For language-only locales such as en or id, set sirius-utils.fallback_currency or SIRIUS_UTILS_FALLBACK_CURRENCY. It defaults to USD.',
+                    'code'  => <<<'PHP'
+                        sNumber(20)->toCurrency('en_US')->value(); // "$20.00"
+                        sNumber(20)->toCurrency('id_ID', 'USD')->value(); // "US$20,00"
+                        PHP,
+                ],
+                'format' => [
+                    'title' => 'Group decimal digits',
+                    'body'  => 'format(?string $locale = null, ?int $decimal = null) returns a wrapper with localized grouping. Omit decimal to keep the current scale. Supply 0–10,000 decimal places for fixed precision. Display rounding uses HALF_UP and leaves the underlying amount unchanged.',
+                    'code'  => <<<'PHP'
+                        sNumber('1234.50')->format('id_ID')->value(); // "1.234,50"
+                        sNumber(12345678)->format('en_IN')->value(); // "1,23,45,678"
+                        sNumber('1.005')->format('en_US', 2)->value(); // "1.01"
+                        PHP,
+                ],
+                'currency' => [
+                    'title' => 'Format a currency',
+                    'body'  => 'toCurrency(?string $locale = null, ?string $currency = null, ?int $decimal = null) uses a three-letter currency code. The default precision comes from Intl. Invalid locale, code syntax or precision raises InvalidInputException. The wrapper keeps the exact amount for further calculations. ICU versions can differ in spacing and symbol placement.',
+                    'code'  => <<<'PHP'
+                        $amount = sNumber('12500.50')->toCurrency('id_ID', 'USD');
+                        $amount->value(); // "US$12.500,50"
+                        $amount->toDecimal(); // "12500.50"
+                        sNumber('12.50')->toCurrency('en_US', 'JPY')->value(); // "¥13"
+                        PHP,
+                ],
+                'spell' => [
+                    'title' => 'Spell numbers',
+                    'body'  => 'spell(?string $locale = null) uses Intl to write numbers in words. It preserves the native spelling and capitalization, so Indonesian zero reads nol on ICU 77.1 and kosong on ICU 72.1. The examples use ICU 77.1. Use toDecimal() to recover the exact amount. ConversionException signals a value outside the supported native range or precision.',
+                    'code'  => <<<'PHP'
+                        sNumber(0)->spell('id')->value(); // "nol"
+                        sNumber(0)->spell('id_ID')->value(); // "nol"
+                        sNumber('12.05')->spell('id_ID')->value(); // "dua belas koma nol lima"
+                        sNumber(1000)->spell('en_US')->value(); // "one thousand"
+                        PHP,
+                ],
+                'currency-words' => [
+                    'title'  => 'Spell currency amounts',
+                    'output' => ['seribu rupiah', 'two dollars and fifty cents', 'dua dolar dan lima puluh sen'],
+                    'body'   => 'After toCurrency(), spell() uses the amount rounded to the display precision and keeps the currency. Pass a locale to change the language. English and Indonesian include USD and IDR. Missing translations or more than two significant fractional places raise ConversionException. Run php artisan vendor:publish --tag=sirius-utils-lang to customize lang/vendor/sirius-utils/{language}/currency.php. Each currency needs major and minor units with one and other forms. Use the keys "negative" and "and" for the sign and conjunction.',
+                    'code'   => <<<'PHP'
+                        sNumber(1000)->toCurrency('id_ID', 'IDR')->spell()->value();
+                        $price = sNumber('2.50')->toCurrency('en_US', 'USD');
+                        $price->spell()->value();
+                        $price->spell('id')->value();
+                        PHP,
+                ],
+            ],
         ],
         'date-time' => [
             'title'       => 'Date & Time',

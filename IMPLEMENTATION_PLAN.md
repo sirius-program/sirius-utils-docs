@@ -1,6 +1,6 @@
 # Sirius Utils implementation plan
 
-**Status** — Phases 1–3 complete. Phase 4 has not started.
+**Status** — Phases 1–4 complete. Phase 5 has not started.
 
 Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install it locally in this Laravel documentation project. Maintain this file as the shared progress checklist. Version numbers, tags, releases and publication belong to the project owner and are outside this plan.
 
@@ -75,19 +75,19 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 
 ### 4.1 Numeric state and arithmetic
 
-- [ ] Accept integers, floats and canonical numeric strings. Implement explicit `parseLocalized()` with strict locale validation. Document float input limitations and recommend decimal strings for exact money values.
-- [ ] Use Brick Math for exact decimal operations. Keep numeric state separate from display output. Implement chainable `toInt()` with truncation toward zero and `toFloat()`. Provide terminal `toNumber(): int|float` and exact decimal string `toDecimal()`. Test overflow and invalid inputs.
-- [ ] Implement `round()`, `ceil()` and `floor()` with `int $decimal = 0`, including negative precision. Default rounding to HALF_UP. Test ties and negative values in both directions.
-- [ ] Implement `toCent()` and `fromCent()` with factor 100 and HALF_UP for fractional cents. Verify exact conversion of 12.50 to 1250 and back, negatives and values with more than two decimals.
-- [ ] Implement `toRoman()` for integers 1–3999. Reject zero, negatives, fractions and larger values.
+- [x] Accept integers, floats and canonical numeric strings. Implement explicit `parseLocalized()` with strict locale validation. Document float input limitations and recommend decimal strings for exact money values.
+- [x] Use Brick Math for exact decimal operations. Keep numeric state separate from display output. Implement chainable `toInt()` with truncation toward zero and `toFloat()`. Provide terminal `toNumber(): int|float` and exact decimal string `toDecimal()`. Test overflow and invalid inputs.
+- [x] Implement `round()`, `ceil()` and `floor()` with `int $decimal = 0`, including negative precision. Default rounding to HALF_UP. Test ties and negative values in both directions.
+- [x] Implement `toCent()` and `fromCent()` with factor 100 and HALF_UP for fractional cents. Verify exact conversion of 12.50 to 1250 and back, negatives and values with more than two decimals.
+- [x] Implement `toRoman()` for integers 1–3999. Reject zero, negatives, fractions and larger values.
 
 ### 4.2 Localized presentation
 
-- [ ] Resolve locale from the argument, `sirius-utils.currency_locale`, then the active app locale. Resolve currency from the argument, `sirius-utils.currency`, then locale region. Default both overrides to null. Document and test a configurable fallback for locales without a region.
-- [ ] Implement `format(?string $locale = null, ?int $decimal = null)` and `toCurrency(?string $locale = null, ?string $currency = null, ?int $decimal = null)`. Verify grouping, precision, currency and locale independence, including USD in Indonesian formatting.
-- [ ] Implement `spell(?string $locale = null)` with Intl. Preserve currency context after `toCurrency()` and spell the numeric value without reparsing formatted text.
-- [ ] Test zero with the native Indonesian Intl formatter for `id` and `id_ID`. Local PHP 8.5.13 with ICU 77.1 returned lowercase `nol`. Preserve native capitalization and avoid a zero-specific override.
-- [ ] Cover English and Indonesian currency wording for USD and IDR with extensible translations. Verify singular, plural, fractional units, negatives, `seribu rupiah` and `two dollars and fifty cents`. Document unsupported language and currency combinations.
+- [x] Resolve locale from the argument, `sirius-utils.currency_locale`, then the active app locale. Resolve currency from the argument, `sirius-utils.currency`, then locale region. Default both overrides to null. Document and test a configurable fallback for locales without a region.
+- [x] Implement `format(?string $locale = null, ?int $decimal = null)` and `toCurrency(?string $locale = null, ?string $currency = null, ?int $decimal = null)`. Verify grouping, precision, currency and locale independence, including USD in Indonesian formatting.
+- [x] Implement `spell(?string $locale = null)` with Intl. Preserve currency context after `toCurrency()` and spell the numeric value without reparsing formatted text.
+- [x] Match ICU 77.1 Indonesian spellout by normalizing `kosong` to `nol` and `titik` to `koma`. Verify zero, signed decimals and currency for `id`, `id_ID` and `id-ID` on ICU 72.1 and 77.1.
+- [x] Cover English and Indonesian currency wording for USD and IDR with extensible translations. Verify singular, plural, fractional units, negatives, `seribu rupiah` and `two dollars and fifty cents`. Document unsupported language and currency combinations.
 
 ## Phase 5 — Date and time helpers
 
@@ -138,3 +138,8 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 | 3 String helpers | Windows, PHP 8.5 / Laravel 13 without libphonenumber | composer test passed with 69 tests and 281 assertions. Three formatting tests skipped as expected. | PHP 8.4 and Linux-only Peck remain unverified locally. |
 | 3 Optional phone library | Isolated Windows checkout, PHP 8.3 / Laravel 12 with libphonenumber 9 | composer test passed with 71 tests and 292 assertions. Only the missing-dependency test was skipped. | Both dependency states were covered across the two runs. |
 | 3 Documentation | PHP 8.5 / Laravel 13 | composer test passed with 20 tests and 158 assertions. Production build passed. Chromium verified ten sections, syntax highlighting language, copying, Livewire navigation and 320px layout. | Remote CI has not been run. |
+| 4 Number helpers | Windows, PHP 8.5 / Laravel 13, ICU 77.1 | composer test passed with 113 tests and 416 assertions. Native Indonesian zero was nol. | Three optional phone tests skipped. PHP 8.4, remaining matrix combinations and Linux-only Peck were not run locally. |
+| 4 Compatibility | Isolated Windows copy, PHP 8.3 / Laravel 12, ICU 72.1 with libphonenumber | composer test passed with 115 tests and 427 assertions. Native Indonesian zero was kosong. | Only the missing-dependency test skipped. |
+| 4 Documentation | Windows, PHP 8.5 / Laravel 13 | composer test passed with 21 tests and 192 assertions. Production build passed. Chromium verified ten sections and links, highlighted code, copy feedback, currency outputs, Livewire navigation and 320px layout. | Vite reported a chunk size warning. Remote CI has not run. |
+| 4 Indonesian zero | PHP 8.3 / ICU 72.1 and PHP 8.5 / ICU 77.1 | Five regression cases failed before the fix on ICU 72.1. Both environments now spell zero as nol. Package composer test passed 116 and 114 tests respectively. Docs passed 21 tests, the build and a Chromium check. | Phone dependency skips as above. ICU still determines the decimal separator. |
+| 4 Indonesian decimal separator | PHP 8.3 / ICU 72.1 and PHP 8.5 / ICU 77.1 | Normalized titik to koma. Compared 40,002 spell() outputs per locale for id, id_ID, en and en_US. All matched across both environments. Package composer test passed 117 and 115 tests respectively. Docs passed 21 tests, production build and Chromium check. | Optional phone skips as above. The comparison covers sampled inputs and locales only. |
