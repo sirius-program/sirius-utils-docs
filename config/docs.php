@@ -8,7 +8,7 @@ return [
             'title'       => 'Introduction',
             'icon'        => 'book-open',
             'description' => 'Sirius Utils is a collection of helpers for everyday tasks in Laravel applications.',
-            'body'        => 'Start with the immutable wrappers to try the shared API. Explore the String, Number and Date & Time categories for package helpers. Other categories use PHP and Laravel examples until their helpers are ready.',
+            'body'        => 'Start with the immutable wrappers to try the shared API. Explore the String, Array, Number and Date & Time categories for package helpers. Other categories use PHP and Laravel examples until their helpers are ready.',
         ],
         'installation' => [
             'language'    => 'shell',
@@ -229,10 +229,97 @@ return [
             'title'       => 'Array',
             'icon'        => 'squares-2x2',
             'color'       => '#8950df',
-            'description' => 'Access, filter, and transform array data.',
-            'body'        => 'Read a nested array value using dot notation.',
-            'code'        => "data_get(['profile' => ['name' => 'Ayu']], 'profile.name');",
-            'result'      => 'Ayu',
+            'description' => 'Select keys in order, iterate over values and convert arrays to collections or JSON.',
+            'body'        => 'Put the name first and omit private fields.',
+            'code'        => "sArray(['id' => 7, 'name' => 'Ayu', 'private' => true])->sortKeysBy(['name', 'id'])->toString();",
+            'result'      => '{"name":"Ayu","id":7}',
+            'topics'      => [
+                'sort' => [
+                    'title' => 'Select and order keys',
+                    'body'  => 'sortKeysBy(array $listOfKeys = []) returns a new wrapper with only the requested keys, in the order of their first appearance. Missing and repeated keys are ignored. Pass an empty list to keep the current array. sortKeyByListOf() is an alias.',
+                    'code'  => <<<'PHP'
+                        $row = sArray(['id' => 7, 'name' => 'Ayu', 'private' => true]);
+                        $public = $row->sortKeysBy(['name', 'missing', 'id', 'name']);
+                        $public->value(); // ['name' => 'Ayu', 'id' => 7]
+                        $public->sortKeyByListOf(['id'])->value(); // ['id' => 7]
+                        $public->sortKeysBy()->value(); // ['name' => 'Ayu', 'id' => 7]
+                        PHP,
+                ],
+                'keys' => [
+                    'title' => 'Keep numeric keys and null values',
+                    'body'  => 'Keys follow PHP array rules. A numeric string such as "8" matches integer 8, while "08" stays a separate string key. Keys with null values are included. Supply integers or strings in the key list. Other types throw InvalidInputException.',
+                    'code'  => <<<'PHP'
+                        $items = sArray(['08' => 'code', 8 => null, -1 => false]);
+                        $items->sortKeysBy([-1, '8', '08'])->value();
+                        // [-1 => false, 8 => null, '08' => 'code']
+                        PHP,
+                ],
+                'export' => [
+                    'title' => 'Export or reset an array',
+                    'body'  => 'toArr() returns a native PHP array with the current keys and values. getOriginal() retrieves the first input. reset() starts a new chain from that input. PHP arrays use copy-on-write. Objects inside the array are still shared.',
+                    'code'  => <<<'PHP'
+                        $row = sArray(['id' => 7, 'name' => 'Ayu'])->sortKeysBy(['name']);
+                        $row->toArr(); // ['name' => 'Ayu']
+                        $row->getOriginal(); // ['id' => 7, 'name' => 'Ayu']
+                        $row->reset()->sortKeysBy(['id'])->toArr(); // ['id' => 7]
+                        PHP,
+                ],
+                'collection' => [
+                    'title' => 'Work with Laravel collections',
+                    'body'  => 'collect() creates a new Illuminate\Support\Collection from the current array. To start from a collection, set macros to true in config/sirius-utils.php and refresh cached configuration. The optional sirius() macro preserves the collection keys and leaves an existing macro of the same name in place.',
+                    'code'  => <<<'PHP'
+                        $row = sArray(['id' => 7, 'name' => 'Ayu']);
+                        $collection = $row->collect();
+                        $collection->forget('id')->all(); // ['name' => 'Ayu']
+                        $row->toArr(); // ['id' => 7, 'name' => 'Ayu']
+                        // With macros enabled
+                        collect([3 => null, 'id' => 7])->sirius()->sortKeysBy(['id', 3])->toArr();
+                        // ['id' => 7, 3 => null]
+                        PHP,
+                ],
+                'iteration' => [
+                    'title' => 'Iterate and count',
+                    'body'  => 'Use foreach directly on the wrapper. count() reports the current number of entries, including null values. Each call to getIterator() starts an independent generator. In a while loop, check valid() so a null value does not end the loop.',
+                    'code'  => <<<'PHP'
+                        $items = sArray([4 => null, 'name' => 'Ayu']);
+                        count($items); // 2
+                        foreach ($items as $key => $value) {
+                            echo $key . PHP_EOL;
+                        }
+                        $cursor = $items->getIterator();
+                        while ($cursor->valid()) {
+                            echo $cursor->key() . PHP_EOL;
+                            $cursor->next();
+                        }
+                        PHP,
+                ],
+                'offsets' => [
+                    'title' => 'Read keys safely',
+                    'body'  => 'Bracket access returns null for missing or invalid keys. On this wrapper, isset() checks key existence, so it returns true for an entry containing null. Assignment, appending and unset() throw LogicException. Use map() to create a new wrapper with updated data.',
+                    'code'  => <<<'PHP'
+                        $row = sArray(['name' => 'Ayu', 'email' => null]);
+                        $row['name']; // "Ayu"
+                        isset($row['email']); // true
+                        isset($row['missing']); // false
+                        $updated = $row->map(fn (array $data) => array_replace($data, ['name' => 'Dina']));
+                        $updated['name']; // "Dina"
+                        $row['name']; // "Ayu"
+                        PHP,
+                ],
+                'json' => [
+                    'title'  => 'Serialize to JSON',
+                    'output' => ['{"name":"Ayu","id":7}', '{"4":null}', '[1,2]'],
+                    'body'   => 'json_encode() serializes the current values in key order. Sequential integer keys starting at zero produce a JSON list. Sparse or named keys produce an object. toString() preserves Unicode and throws ConversionException if encoding fails. Use asString()->asArray() to read the encoded data back into a wrapper.',
+                    'code'   => <<<'PHP'
+                        $row = sArray(['id' => 7, 'name' => 'Ayu', 'private' => true]);
+                        $public = $row->sortKeysBy(['name', 'id']);
+                        json_encode($public, JSON_THROW_ON_ERROR); // {"name":"Ayu","id":7}
+                        $public->asString()->asArray()->toArr(); // ['name' => 'Ayu', 'id' => 7]
+                        sArray([4 => null])->toString(); // {"4":null}
+                        sArray([1, 2])->toString(); // [1,2]
+                        PHP,
+                ],
+            ],
         ],
         'number' => [
             'title'       => 'Number',

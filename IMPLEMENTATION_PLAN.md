@@ -1,6 +1,6 @@
 # Sirius Utils implementation plan
 
-**Status** — Phases 1–5 complete. Phase 6 has not started.
+**Status** — Phases 1–6 complete. Phase 7 has not started.
 
 Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install it locally in this Laravel documentation project. Maintain this file as the shared progress checklist. Version numbers, tags, releases and publication belong to the project owner and are outside this plan.
 
@@ -99,9 +99,9 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 
 ## Phase 6 — Array helpers
 
-- [ ] Implement `sortKeysBy(array $listOfKeys = [])` and alias `sortKeyByListOf()`. Preserve requested key order, numeric keys and null values. Ignore missing or repeated keys, omit unlisted keys and preserve the current array for an empty list.
-- [ ] Implement `toArr(): array` and `collect(): Illuminate\Support\Collection`. Verify stable original values, reset, JSON conversion and the optional Collection macro.
-- [ ] Implement IteratorAggregate, Countable, read-only ArrayAccess and JsonSerializable. Test foreach, explicit iterator traversal in a while loop, independent iterators, null offsets and rejected writes.
+- [x] Implement `sortKeysBy(array $listOfKeys = [])` and alias `sortKeyByListOf()`. Preserve requested key order, numeric keys and null values. Ignore missing or repeated keys, omit unlisted keys and preserve the current array for an empty list.
+- [x] Implement `toArr(): array` and `collect(): Illuminate\Support\Collection`. Verify stable original values, reset, JSON conversion and the optional Collection macro.
+- [x] Implement IteratorAggregate, Countable, read-only ArrayAccess and JsonSerializable. Test foreach, explicit iterator traversal in a while loop, independent iterators, null offsets and rejected writes.
 
 ## Phase 7 — Sirius utilities
 
@@ -146,3 +146,6 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 | 5 Date and time | Windows, PHP 8.5 / Laravel 13, ICU 77.1 | composer test passed 134 tests with 500 assertions, including 19 date tests covering timezone handling, DST, immutable chains and localized calendar lists. | Three optional phone tests skipped. PHP 8.4, other matrix combinations and Linux-only Peck remain unverified locally. |
 | 5 Compatibility | Isolated Windows copy, PHP 8.3 / Laravel 12, ICU 72.1 with libphonenumber | composer test passed 136 tests with 511 assertions. | Only the missing-dependency phone test skipped. |
 | 5 Documentation | Windows, PHP 8.5 / Laravel 13 | composer test passed 22 tests with 220 assertions. Production build passed. Chromium verified eight sections and links, highlighting, copy feedback, Livewire navigation and the 320px layout. | Vite reported a chunk size warning. Remote CI has not run. |
+| 6 Array helpers | Windows, PHP 8.5 / Laravel 13 | composer test passed 143 tests with 545 assertions. Verified key selection, collection macros, immutable exports, iteration, read-only offsets and JSON. | Three optional phone tests skipped. PHP 8.4, other matrix combinations and Linux-only Peck remain unverified locally. |
+| 6 Compatibility | Isolated Windows copy, PHP 8.3 / Laravel 12 with libphonenumber | composer test passed 145 tests with 556 assertions. | Only the missing-dependency phone test skipped. |
+| 6 Documentation | Windows, PHP 8.5 / Laravel 13 | composer test passed 23 tests with 245 assertions. Production build passed. Chromium verified seven sections and links, highlighting, copy feedback, JSON output, Livewire navigation and the 320px layout. | Vite reported a chunk size warning. Remote CI has not run. |
