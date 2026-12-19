@@ -376,3 +376,9 @@ On Windows with PHP 8.5.13, `composer test` passed in docs (32 tests, 626 assert
 A fresh Laravel 13.48.0 application installed sirius/utils from the GitHub VCS repository on dev-master. Tinker printed AL before configuration was published. Both publish tags produced the expected files. After installing the optional phone library, 081234567890 normalized to 6281234567890. Chromium verified the five copy buttons and the installation section link at 320 px.
 
 On Windows with PHP 8.5.13, `composer test` passed in docs (33 tests, 630 assertions) and the package (220 tests, 956 assertions, three optional phone tests skipped). The production build passed with the existing Vite chunk-size warning.
+
+### Sirius Helpers 1.3.0 migration notes
+
+- [x] Compare the legacy and current source, document breaking changes in the 2.0.0 package changelog and verify the migration example and changelog page.
+
+On Windows with PHP 8.5.13 and Laravel 13.48.0 in docs, `composer skills:generate` and `composer skills:check` passed. Both `composer test` runs passed with 220 package tests (956 assertions, three optional phone tests skipped) and 32 docs tests (629 assertions). No production data was migrated.

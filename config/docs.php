@@ -272,7 +272,11 @@ return [
                     'title' => 'Migrate from Sirius Helpers',
                     'body'  => 'The legacy sirius-program/sirius-helpers package defines conflicting global helpers. Keep a separate copy of the original application with its keys and decoder. Back up data, decode legacy URLs and encrypted fields there, then encode them with the new helpers in a controlled migration. Verify round trips before switching traffic. Avoid logging plaintext. Update call sites to keep the new wrapper returned by each transformation.',
                     'code'  => <<<'PHP'
-                        $label = sString('Ada Lovelace')->toInitials();
+                        // Replace the legacy get() call with value() and keep the new wrapper.
+                        $name = sString('Ada Lovelace');
+                        $label = $name->toInitials();
+                        $name->value(); // "Ada Lovelace"
+                        $label->value(); // "AL"
                         $label->toString(); // "AL" as a native string
                         $label->toStr()->lower()->toString(); // "al" via Laravel Stringable
                         sNumber('12.50')->toDecimal(); // "12.50" with its exact scale
