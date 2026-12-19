@@ -6,6 +6,12 @@ Run `composer install` in the package. For a fresh docs checkout, run `composer 
 
 The docs workflow checks out the sibling package from the same GitHub owner by default. Set the repository variable `SIRIUS_UTILS_REPOSITORY` to override the owner/repository. A private package repository requires a read-only `SIRIUS_UTILS_READ_TOKEN` secret. The package itself has an independent compatibility workflow.
 
+## AI Agent Skill
+
+Open the [AI Agent Skill guide](http://sirius-utils-docs.test/docs/ai-agent-skill) on Laravel Herd or visit `/docs/ai-agent-skill` on your local server. The [guide source](config/docs.php) includes Boost, standalone and manual installation, example prompts and recovery steps.
+
+Boost settings and generated skills are local to this checkout. Run `php artisan boost:install` or, for an existing setup, `php artisan boost:update` interactively. Select `sirius/utils` and `sirius-utils-development` alongside your existing selections. Check `php artisan sirius-utils:skills:status` and look for the skill and its references under your agent’s skills directory. Restart the agent after updating.
+
 ## Maintaining the guides
 
 Each API guide in `config/docs.php` identifies its package class with `api`. List the relevant method names in each topic's `methods` array. A topic can override the class for shared entry points. The page reads signatures from the linked package. Keep the English explanations, edge cases, examples and expected outputs in the topic. Run `php artisan test --filter=ApiReferenceTest` to check coverage and `composer test` to verify the complete app.

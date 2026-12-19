@@ -3753,7 +3753,7 @@
             "dist": {
                 "type": "path",
                 "url": "../sirius-utils",
-                "reference": "089f215db08bb8166fcebd88b0c8a8c2b53ff6ee"
+                "reference": "aaa44a0fe7d1ff7a0504e26543dc23c2515c0160"
             },
             "require": {
                 "brick/math": "^0.14 || ^1.0",
@@ -3806,6 +3806,12 @@
                 }
             },
             "scripts": {
+                "skills:generate": [
+                    "@php tools/skills.php generate"
+                ],
+                "skills:check": [
+                    "@php tools/skills.php check"
+                ],
                 "lint": [
                     "pint --parallel"
                 ],

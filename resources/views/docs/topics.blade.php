@@ -11,7 +11,9 @@
             </div>
         @endisset
         <p class="wrap-anywhere">{{ $topic['body'] }}</p>
-        <x-code-block :language="$topic['language'] ?? 'php'" :text="$topic['code']"/>
+        @isset($topic['code'])
+            <x-code-block :language="$topic['language'] ?? 'php'" :text="$topic['code']"/>
+        @endisset
         @isset($topic['output'])
             <x-sirius::card :id="'output-'.$id" body-class="flex flex-wrap items-center gap-3">
                 <span class="text-sm font-semibold">Output</span>

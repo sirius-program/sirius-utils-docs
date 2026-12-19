@@ -1,6 +1,6 @@
 # Sirius Utils implementation plan
 
-**Status** — Phases 1–8 complete. All 57 checklist items verified within the local scope described below.
+**Status** — Phases 1–8 complete (57/57). Phases 9–15 complete (39/39).
 
 Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install it locally in this Laravel documentation project. Maintain this file as the shared progress checklist. Version numbers, tags, releases and publication belong to the project owner and are outside this plan.
 
@@ -125,6 +125,121 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 - [x] Verify clean package installation, docs path installation and migration guidance. Review the supported CI matrix and distinguish local results from remote results.
 - [x] Run `composer test` in both projects and `npm run build` in docs. Resolve failures, record evidence below and review all remaining unchecked tasks with the owner.
 
+## AI Agent Skill roadmap
+
+The skill helps developers use `sirius/utils` in their Laravel applications. Keep package maintenance rules in the package's `AGENTS.md`. All instructions, metadata, examples and user documentation are in English. The agent can reply in the user's language.
+
+Each phase follows the testing, documentation and verification rules above. Record results under the verification log as work proceeds. Keep the skill in the package and use the same files for Boost, standalone and manual installation. The installed package determines the skill content. There is no independent skill version or release process.
+
+## Phase 9 — AI Skill Foundation and Laravel Boost Integration
+
+### 9.1 Package resources
+
+- [x] Add discovery and metadata tests. Create `resources/boost/skills/sirius-utils-development/SKILL.md` with matching directory and YAML name, a task-specific description and concise entry instructions.
+- [x] Add `agents/openai.yaml` with the display name **Sirius Utils Development** and a starter prompt. Validate both metadata files and their consistency.
+- [x] Add `resources/boost/guidelines/core.blade.php` with package conventions, activation guidance and a pointer to the skill. Keep detailed examples in the references.
+
+### 9.2 Discovery and maintenance
+
+- [x] Verify that a Laravel consumer with Boost can discover the skill and guidelines through Composer. Confirm that a consumer without Boost can still install, boot and use the package. Composer installation alone must never write to an agent directory.
+- [x] Update the package `AGENTS.md` to require coordinated changes to implementation, tests, English docs, relevant skill references, generated signatures, applicable prompt scenarios, checklist and verification log. Retain four-space indentation and the `composer test` requirement.
+
+**Acceptance criteria** — Boost discovers the expected package resources, the package works without Boost, and installing dependencies does not modify consumer agent settings.
+
+## Phase 10 — Skill References and Agent Behavior
+
+### 10.1 Entry instructions and routing
+
+- [x] Keep `SKILL.md` below 300 lines. Include a task-to-API decision table, links to focused references and instructions to load only the material needed for the current task.
+- [x] Cover requests that omit the package name. Prefer suitable Sirius Utils helpers, follow established application conventions and use native PHP or Laravel where appropriate. Limit refactoring to the requested scope and preserve existing behavior.
+- [x] Require the agent to verify the installed API, configuration and dependencies. Never invent methods, parameters, defaults or return types. Explain missing dependencies and obtain approval before changing them unless already authorized.
+
+### 10.2 Reference library
+
+- [x] Write `references/getting-started.md` for factories, the facade, bound inputs, global helpers, immutable chains and terminal values. Favor global helpers for transformations and `Sirius::` for utilities.
+- [x] Write `string.md` and `number.md` for encoding, encryption, initials, phone handling, exact decimals, rounding, locale-aware formatting and currency spellout. Include precision and credential-handling pitfalls.
+- [x] Write `date-time.md`, `array.md` and `utilities.md` for timezones, calendar indices, array keys and iteration, distance, blank normalization and country lookups. Include invalid inputs and expected results.
+- [x] Write `configuration.md`, `exceptions.md`, `testing.md`, `best-practices.md` and `migration.md`. Include optional dependencies, safe debugging, legacy data, configuration caching and HTTP fakes.
+- [x] Distribute relevant examples across controllers, actions, Eloquent accessors and mutators, form requests, API resources, Blade, Livewire, services, Pest and PHPUnit. Pair common mistakes with working alternatives and explain when each API fits.
+
+**Acceptance criteria** — All eleven references are reachable from the skill. A consumer can select an API, understand its dependencies and follow a checked example without loading the entire reference library.
+
+## Phase 11 — API Reference Generator and Validation
+
+### 11.1 Generated signatures
+
+- [x] Inventory public consumer APIs, global functions, facade targets, optional macros and supported entry points. Distinguish internal classes and document exclusions. Map each public operation to a reference.
+- [x] Implement `composer skills:generate` using PHP Reflection. Render stable signatures with parameter names, types, defaults and return types inside explicit generated sections. Preserve all handwritten content and reject missing or ambiguous section markers.
+- [x] Implement read-only `composer skills:check`. Report stale signatures, undocumented public operations, invalid metadata, missing files and broken reference links with actionable diagnostics. Verify that successive generation runs produce identical files.
+
+### 11.2 Examples and activation scenarios
+
+- [x] Test controlled executable examples against expected values. Use Laravel integration tests for framework-dependent examples, fake external services and avoid executing arbitrary Markdown content.
+- [x] Add positive, negative and ambiguous prompt scenarios with expected behavior, including unsupported APIs. Validate the scenarios automatically and provide a separate procedure for recording real agent activation results.
+- [x] Run `skills:check` through `composer test` and the package CI workflow. Prove a deliberate API or reference mismatch fails the check in an isolated fixture and that regeneration repairs it.
+
+**Acceptance criteria** — Checks detect API drift without modifying files. Regeneration preserves prose, examples pass and prompt fixture validation is reported separately from live model evaluation.
+
+## Phase 12 — Standalone Skill Installer
+
+### 12.1 Agent selection
+
+- [x] Expose `php artisan sirius-utils:skills:install` in the Laravel console. Map Codex to `.agents/skills/sirius-utils-development/` and Claude Code to `.claude/skills/sirius-utils-development/` under the consuming project only.
+- [x] Use Laravel Prompts for interactive multiselect and detect existing agent directories. Support repeatable `--agent=codex`, `--agent=claude-code`, `--all` and non-interactive operation. Test unknown agents, contradictory options, missing selections and cancellation.
+- [x] Detect Boost and recommend its native installation flow. Allow standalone installation to independent destinations. Protect Boost-managed files from takeover, including with `--force`.
+
+### 12.2 File safety
+
+- [x] Produce one operation plan for preview and execution. `--dry-run` reports creations, updates, skips and conflicts without writing files, directories, manifests or backups.
+- [x] Track ownership and checksums per agent in a project-local manifest. Keep repeated installations idempotent. Preserve unowned files and manual edits by default. Back up modified files before any explicitly authorized replacement with `--force`.
+- [x] Restrict writes to validated project paths. Reject traversal, unsafe symlinks, junction escapes and tampered manifest paths. Roll back partial multi-agent writes and restore the prior manifest on failure.
+
+**Acceptance criteria** — Fresh, repeated and multi-agent installation pass in temporary fixtures. Previews match actual changes. Conflict, write-failure and path-safety tests leave unrelated files intact.
+
+## Phase 13 — Skill Update, Status and Uninstall
+
+### 13.1 Inspect and update
+
+- [x] Implement `php artisan sirius-utils:skills:status` as a read-only comparison of package files, the manifest and installed copies. Identify absent, current, outdated, locally modified, missing, unmanaged and Boost-managed files.
+- [x] Implement `php artisan sirius-utils:skills:update`. Use checksums to distinguish upstream changes from local edits. Add new files, refresh unchanged managed files and retire obsolete owned files safely.
+
+### 13.2 Remove and recover
+
+- [x] Implement `php artisan sirius-utils:skills:uninstall`. Remove only verified installer-owned files and empty managed directories. Preserve unrelated content, backups, other agents and Boost installations.
+- [x] Reuse agent selection, preview, conflict handling, backup and rollback rules for update and uninstall. Test partial installs, corrupted manifests, missing files, user edits, repeated commands and interrupted writes in isolated directories.
+
+**Acceptance criteria** — Each command reports the actual state and a usable exit status. A complete install, inspect, update and uninstall cycle leaves user-owned files intact.
+
+## Phase 14 — Documentation and Real-world Integration
+
+### 14.1 Consumer documentation
+
+- [x] Add **AI Agent Skill** under **Getting Started**, between **Installation** and **Immutable Wrappers**. Use the existing Livewire routes, Sirius UI components, Diglactic breadcrumbs, section navigation, highlighted copyable examples and footer.
+- [x] Cover Overview, Supported AI Agents, Installation with Laravel Boost, Standalone Installation, Manual Installation, Updating the Skill, Checking Installation Status, Uninstalling the Skill, Example Prompts, Troubleshooting and Frequently Asked Questions.
+- [x] Provide tested commands, expected outcomes, examples of implicit activation, conflict recovery and guidance for other agents using Boost or manual installation. Link the guide from both READMEs.
+
+### 14.2 Consumer integration
+
+- [x] Install the package skill in `sirius-utils-docs` through Laravel Boost. Preserve existing agent selections, skills and custom instructions. Verify the managed files, guidelines and reference paths against the local Composer package.
+- [x] Test guide navigation, section links, previous and next destinations, copied commands, dark and light themes, and the mobile menu. Verify that rendering documentation does not run installers or contact external services.
+
+**Acceptance criteria** — The docs application is a working Boost consumer. Users can choose a supported installation method and follow the complete lifecycle from the English guide.
+
+## Phase 15 — Compatibility Testing and Acceptance
+
+### 15.1 Package and consumer verification
+
+- [x] Run the package matrix for PHP 8.3, 8.4 and 8.5 with Laravel 12 and 13, with and without the optional phone library. Confirm deterministic generated references across supported runtimes.
+- [x] Verify clean consumer installs with Boost, without Boost and through manual copying. Exercise Codex, Claude Code and multi-agent project layouts. Check Windows and Linux path behavior where available and record untested environments.
+- [x] Exercise the activation scenarios with available agents. Record agent names, prompts, observed choices and limitations. Distinguish installation checks and automated fixtures from actual model behavior.
+
+### 15.2 Final review
+
+- [x] Run `composer skills:check`, `composer test` in both projects and `npm run build` in docs. Verify the docs PHP 8.4 and 8.5 workflow targets, browser behavior and CI wiring. Resolve regressions and rerun affected checks.
+- [x] Update the verification log with versions, pass and skip counts, installer safety results, integration evidence, untested cases and any remaining blockers. Review open checklist items with the owner before declaring completion.
+
+**Acceptance criteria** — Results are reproducible from a clean checkout. The log separates local checks, remote CI and live agent evaluations. Every unfinished item is explicitly identified.
+
 ## Verification log
 
 | Phase or task | Environment | Checks and result | Remaining work |
@@ -185,3 +300,55 @@ The Laravel 13.48.0 docs app passed `composer test` on PHP 8.4.29 and 8.5.13 (27
 The docs lockfile requires PHP 8.4.1 or newer, even though the library supports PHP 8.3. The PHP 8.3 platform check rejected the locked dependencies as expected. The installation guide and README now explain this distinction and the docs workflow targets both PHP 8.4 and 8.5. The package requirements are unchanged.
 
 Remote GitHub Actions and Linux-only Peck have not been run locally.
+
+### Phases 9–15 — AI Agent Skill verification
+
+#### Development checks
+
+| Scope | Package Pest results | Docs Pest results |
+| --- | --- | --- |
+| 9–10 Discovery, metadata and references | 201 passed, 3 skipped, 827 assertions | 28 passed, 491 assertions |
+| 11 Generator and activation fixtures | 203 passed, 3 skipped, 843 assertions | 28 passed, 491 assertions |
+| 12–13 Standalone lifecycle | 219 passed, 3 skipped, 951 assertions | 28 passed, 491 assertions |
+| 14–15 Guide and final local run | 219 passed, 3 skipped, 951 assertions | 29 passed, 544 assertions |
+
+Both working directories passed `composer validate --strict` and `composer test`. Package `composer skills:check` passed independently and runs in `composer test` through `test.php`. Tests change a copied API section, verify read-only failure, regenerate twice, compare with the expected content and reject malformed markers or missing files.
+
+#### Windows package matrix
+
+Each table cell reports passed tests / skipped tests / assertions for one complete `composer test` run in an isolated Composer installation. Each run checked the same committed-format references. The two right columns differ only in optional phone support.
+
+| PHP | ICU | Laravel | Without phone library | libphonenumber 9.0.45 |
+| --- | --- | --- | --- | --- |
+| 8.3.37 | 72.1 | 12.77.0 | 219 / 3 / 951 | 221 / 1 / 962 |
+| 8.3.37 | 72.1 | 13.48.0 | 219 / 3 / 951 | 221 / 1 / 962 |
+| 8.4.29 | 77.1 | 12.77.0 | 219 / 3 / 951 | 221 / 1 / 962 |
+| 8.4.29 | 77.1 | 13.48.0 | 219 / 3 / 951 | 221 / 1 / 962 |
+| 8.5.13 | 77.1 | 12.77.0 | 219 / 3 / 951 | 221 / 1 / 962 |
+| 8.5.13 | 77.1 | 13.48.0 | 219 / 3 / 951 | 221 / 1 / 962 |
+
+Three formatting cases skip when the library is absent. The missing-library case skips when installed. Two initial PHP 8.4 / Laravel 13 jobs hit concurrent replacements of Testbench’s services.php on Windows. Enabling Testbench’s per-worker cache when Pest supplies TEST_TOKEN fixed the collision. All 12 jobs passed on rerun.
+
+#### Installation and documentation
+
+- Laravel Boost 2.11.2 discovered the linked package and guidelines. After selecting the package and skill, `php artisan boost:update --no-discover --no-interaction` generated the matching 13 files and added the package guideline in docs. The previous seven skills and existing instructions were preserved. The project ignores local Boost settings and generated directories. A fresh checkout requires opt-in.
+- A separate Laravel 13 docs consumer started with empty agent directories. Composer did not create a skill. Boost produced matching copies for Codex and Claude Code. Status recognized both destinations. Standalone installation refused takeover with `--force --dry-run`.
+- Without Boost, Testbench exercised both agents individually and together. The 16 installer cases covered selection, previews, repeat runs, ownership, stale and missing files, tampering, local changes, backups, uninstall, junctions and recovery after a simulated second-agent failure. All 16 passed with 108 assertions on Ubuntu under WSL with PHP 8.5.2, including the Linux symlink case. A manual shell copy in an empty Linux destination matched the full source directory.
+- The docs suite passed on PHP 8.4.29 and 8.5.13 with Laravel 13.48.0, 29 tests and 544 assertions each. Rendering the guide required no installer or Laravel HTTP request. `npm run build` passed with a chunk-size warning and an optional Fontaine notice.
+- Chromium verified Livewire navigation from Installation to AI Agent Skill to Immutable wrappers, breadcrumbs, 11 section links, theme switching, highlighting, the copy confirmation, footer navigation and the mobile menu. All eight clipboard payloads matched the displayed commands with an instrumented clipboard. A 320 px viewport had no horizontal page overflow.
+- Both GitHub workflows call `composer ci:check`, which includes `composer test`. Linux Peck passed in both projects after allowing the required metadata filename term `openai`. Remote GitHub Actions and the complete Linux matrix were not exercised.
+
+#### Agent behavior
+
+The automated fixture check validates the structure of `tests/Fixtures/skill-prompts.json` and the presence of all three intent categories. Separately, an independent Codex agent evaluated the following prompts using the supplied skill description and references.
+
+| Prompt | Observed decision |
+| --- | --- |
+| Show 12.05 in Indonesian words and IDR in a Laravel invoice resource. | Use an exact decimal string, Indonesian spellout and explicit IDR formatting. |
+| Normalize 081234567890 for storage in our Laravel app. | Check libphonenumber and the ID region before sanitizing to international digits. |
+| Write a database index migration for the orders table. | Skip the skill and use a Laravel migration. |
+| Add a responsive sidebar to the dashboard. | Skip the skill and follow the application's UI conventions. |
+| Make the name URL friendly. Should we be able to get the original back? | Clarify whether the user wants a slug or reversible Base64URL. |
+| Use Sirius Utils to calculate compound interest with toInterest(). | Identify the missing API and ask for compounding and rounding rules. |
+
+This review observed model decisions with supplied metadata. Native automatic discovery in a fresh Codex session remains unmeasured. Claude Code was unavailable for live prompt evaluation. Its installation layout was verified separately. No implementation checklist items remain open.

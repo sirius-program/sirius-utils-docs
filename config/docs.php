@@ -26,6 +26,94 @@ return [
             'code'        => "composer check-platform-reqs --lock\ncomposer install\ncomposer show sirius/utils\nphp artisan vendor:publish --tag=sirius-utils-config\nphp artisan vendor:publish --tag=sirius-utils-lang",
             'note'        => 'The default country code is ID. Set SIRIUS_UTILS_COUNTRY_CODE to override it. No API key or phone library is needed for setup. Run php artisan tinker to try the examples.',
         ],
+        'ai-agent-skill' => [
+            'title'       => 'AI Agent Skill',
+            'icon'        => 'command-line',
+            'description' => 'Install the Sirius Utils skill for your coding agent and keep its guidance in sync with your Laravel project.',
+            'topics'      => [
+                'overview' => [
+                    'title'    => 'Overview',
+                    'body'     => 'The sirius-utils-development skill helps an agent choose helpers, check method signatures and write tests against your installed package. Start by checking which package your application uses. Composer alone leaves agent folders untouched.',
+                    'language' => 'shell',
+                    'code'     => <<<'SHELL'
+                        composer show sirius/utils
+                        SHELL,
+                ],
+                'supported-ai-agents' => [
+                    'title' => 'Supported AI Agents',
+                    'body'  => 'Codex reads .agents/skills/sirius-utils-development and Claude Code reads .claude/skills/sirius-utils-development. Other agents can use Laravel Boost if supported, or a manual copy in their project skill directory. Choose one installation method per destination.',
+                ],
+                'laravel-boost' => [
+                    'title'    => 'Installation with Laravel Boost',
+                    'body'     => 'If you use Boost, select your agents, sirius/utils and sirius-utils-development during setup. Enable guidelines to include the package summary. For an existing installation, run php artisan boost:update interactively and select the new package when prompted. Check boost.json and the generated SKILL.md.',
+                    'language' => 'shell',
+                    'code'     => <<<'SHELL'
+                        php artisan boost:install
+                        SHELL,
+                ],
+                'standalone' => [
+                    'title'    => 'Standalone Installation',
+                    'body'     => 'From the Laravel project root, preview the files and then install. Omit the agent flag for an interactive list with detected folders preselected. Repeat --agent for multiple agents or use --all alone. For automation, pass an explicit selection with --no-interaction. Each destination gets a .sirius-utils.json ownership manifest.',
+                    'language' => 'shell',
+                    'code'     => <<<'SHELL'
+                        php artisan sirius-utils:skills:install --agent=codex --dry-run
+                        php artisan sirius-utils:skills:install --agent=codex --no-interaction
+                        SHELL,
+                ],
+                'manual' => [
+                    'title'    => 'Manual Installation',
+                    'body'     => 'Copy the entire skill directory from vendor/sirius/utils/resources/boost/skills into an unused destination. Keep agents/openai.yaml and all eleven references beside SKILL.md in their original folders. This shell example stops if the Codex directory already exists. You manage future changes yourself.',
+                    'language' => 'shell',
+                    'code'     => <<<'SHELL'
+                        target=.agents/skills/sirius-utils-development
+                        mkdir -p .agents/skills && mkdir "$target" &&
+                            cp -R vendor/sirius/utils/resources/boost/skills/sirius-utils-development/. "$target/"
+                        SHELL,
+                ],
+                'update' => [
+                    'title'    => 'Updating the Skill',
+                    'body'     => 'After upgrading sirius/utils, run php artisan boost:update for Boost installations. For standalone copies, review the preview first. Update restores missing files, adds new references and removes obsolete owned files. For a manual copy, compare both folders and merge local changes.',
+                    'language' => 'shell',
+                    'code'     => <<<'SHELL'
+                        php artisan sirius-utils:skills:update --agent=codex --dry-run
+                        php artisan sirius-utils:skills:update --agent=codex
+                        SHELL,
+                ],
+                'status' => [
+                    'title'    => 'Checking Installation Status',
+                    'body'     => 'Status checks both agents without writing. Current files match the package. Outdated files match an older installation. Modified files contain local edits. Missing files were previously owned. Unmanaged files have no ownership record. Absent means no copy was found. For Boost-managed destinations, verify files through Boost.',
+                    'language' => 'shell',
+                    'code'     => <<<'SHELL'
+                        php artisan sirius-utils:skills:status
+                        SHELL,
+                ],
+                'uninstall' => [
+                    'title'    => 'Uninstalling the Skill',
+                    'body'     => 'Preview removal before uninstalling. This removes standalone files for the selected agent and keeps unrelated content. For Boost, change your skill selection in boost:install and verify the agent directory. For manual copies, remove only the files you copied.',
+                    'language' => 'shell',
+                    'code'     => <<<'SHELL'
+                        php artisan sirius-utils:skills:uninstall --agent=claude-code --dry-run
+                        php artisan sirius-utils:skills:uninstall --agent=claude-code
+                        SHELL,
+                ],
+                'example-prompts' => [
+                    'title' => 'Example Prompts',
+                    'body'  => 'Start a new session in the project. Try “Show 12.05 in Indonesian words and IDR in a Laravel invoice resource.” Look for an exact decimal string and explicit locale. Then try “Normalize 081234567890 for storage in our Laravel app.” The agent should check the optional phone library and region. Neither request needs to name the skill.',
+                ],
+                'troubleshooting' => [
+                    'title'    => 'Troubleshooting',
+                    'body'     => 'If the agent misses the skill, check its directory, restart the session and mention sirius-utils-development explicitly. For conflicts, compare your edits first. With --force the installer backs up modified owned files under .sirius-utils-backups before replacing them. A preview creates no backup. Restore damaged manifests from a trusted copy. Force cannot take over Boost or unmanaged files.',
+                    'language' => 'shell',
+                    'code'     => <<<'SHELL'
+                        php artisan sirius-utils:skills:update --agent=codex --force --dry-run
+                        SHELL,
+                ],
+                'faq' => [
+                    'title' => 'Frequently Asked Questions',
+                    'body'  => 'Does this require Boost? No. The standalone commands ship with Sirius Utils. Can I combine methods? Yes, for separate destinations such as Boost for Codex and standalone for Claude Code. Is there a separate skill version? The installed package supplies the matching skill. Activation depends on the agent and its settings.',
+                ],
+            ],
+        ],
         'wrappers' => [
             'api'         => Value::class,
             'title'       => 'Immutable wrappers',
