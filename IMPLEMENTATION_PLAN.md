@@ -1,6 +1,6 @@
 # Sirius Utils implementation plan
 
-**Status** — Phases 1–7 complete. Phase 8 has not started.
+**Status** — Phases 1–8 complete. All 57 checklist items verified within the local scope described below.
 
 Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install it locally in this Laravel documentation project. Maintain this file as the shared progress checklist. Version numbers, tags, releases and publication belong to the project owner and are outside this plan.
 
@@ -119,11 +119,11 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 
 ## Phase 8 — Integration and acceptance
 
-- [ ] Audit every method across direct factories, globals, facade and bound instances. Check immutable chains, terminal values, optional dependencies, exception messages, macro collisions and configuration caching.
-- [ ] Audit the English docs for each feature. Include signatures, parameters, defaults, return types, basic and chained examples, expected outputs, edge cases, exceptions, dependencies and configuration. Replace placeholder examples as features ship and remove stale availability claims.
-- [ ] Verify welcome page, dashboard, sidebar, breadcrumbs, On this page, previous/next links, footer, mobile navigation and both themes. Confirm Livewire navigation and all documented routes work with the internal package.
-- [ ] Verify clean package installation, docs path installation and migration guidance. Review the supported CI matrix and distinguish local results from remote results.
-- [ ] Run `composer test` in both projects and `npm run build` in docs. Resolve failures, record evidence below and review all remaining unchecked tasks with the owner.
+- [x] Audit every method across direct factories, globals, facade and bound instances. Check immutable chains, terminal values, optional dependencies, exception messages, macro collisions and configuration caching.
+- [x] Audit the English docs for each feature. Include signatures, parameters, defaults, return types, basic and chained examples, expected outputs, edge cases, exceptions, dependencies and configuration. Replace placeholder examples as features ship and remove stale availability claims.
+- [x] Verify welcome page, dashboard, sidebar, breadcrumbs, On this page, previous/next links, footer, mobile navigation and both themes. Confirm Livewire navigation and all documented routes work with the internal package.
+- [x] Verify clean package installation, docs path installation and migration guidance. Review the supported CI matrix and distinguish local results from remote results.
+- [x] Run `composer test` in both projects and `npm run build` in docs. Resolve failures, record evidence below and review all remaining unchecked tasks with the owner.
 
 ## Verification log
 
@@ -152,3 +152,36 @@ Build `sirius/utils` in the empty sibling directory `../sirius-utils`. Install i
 | 7 Sirius utilities | Windows, PHP 8.5 / Laravel 13 | composer test passed 193 tests with 695 assertions, including 50 utility tests. HTTP fakes covered REST Countries v5, caching and failures with stray requests blocked. | Three optional phone tests skipped. A Windows service manifest write failed on the first parallel run. Both Pest and composer test passed on rerun. No live API call was made. |
 | 7 Compatibility | Isolated Windows copy, PHP 8.3 / Laravel 12 with libphonenumber | composer test passed 195 tests with 706 assertions. | Missing-dependency test skipped. PHP 8.4, other matrix combinations and Linux-only Peck remain unverified locally. |
 | 7 Documentation | Windows, PHP 8.5 / Laravel 13 | composer test passed 25 tests with 281 assertions. Production build passed. Chromium verified nine sections and links, copy feedback, highlighting, distance outputs, Livewire navigation and 320px layout. | Vite reported a chunk size warning. Remote CI has not run. |
+| 8 API acceptance | Windows, PHP 8.5 / Laravel 13 without the optional phone library | composer test passed 200 tests with 821 assertions. Verified seven entry paths, immutable chains, terminal types, exceptions and macro collisions. Three phone formatting tests skipped. | No live country service credentials used. |
+| 8 Compatibility | Windows, PHP 8.3 / Laravel 12 with libphonenumber 9 | composer test passed 202 tests with 832 assertions. Only the missing-dependency test skipped. | Reviewed the 12-job CI matrix. PHP 8.4, remaining version and phone combinations, Linux-only Peck and remote GitHub Actions were not run locally. |
+| 8 Installation and migration | Fresh sibling copies, PHP 8.5 / Laravel 13 | Composer validated both manifests. Fresh installs, package discovery, path junction, migrations, config and translation publishing, cached overrides and macros passed. The isolated package and docs suites passed. Reviewed legacy conflict and migration guidance. | Migration guidance was reviewed without production data. |
+| 8 Docs and UI | Windows, PHP 8.5 / Laravel 13, Chromium | composer test passed 27 tests with 487 assertions. npm ci and production build passed in a fresh checkout. The workspace production build passed. Verified welcome, dashboard, all ten guide routes, desktop sidebar, mobile drawer at 320px, both themes, Livewire navigation, breadcrumbs, section links, previous and next, and footer. | Vite reported a chunk size warning. No browser errors observed. No checklist items remain open. |
+
+### Full compatibility matrix — 2026-12-19
+
+This local Windows run supersedes the earlier PHP matrix coverage gaps. Each row used a separate package checkout with its own Composer resolution. The runtime, installed framework version and phone library state were checked before running `composer test` (Pint, Larastan, Rector and Pest). All 12 runs exited successfully.
+
+| PHP | ICU | Laravel | Brick Math | libphonenumber | Passed | Skipped | Assertions | Result |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |
+| 8.3.37 | 72.1 | 12.77.0 | 0.14.8 | off | 200 | 3 | 821 | Pass |
+| 8.3.37 | 72.1 | 12.77.0 | 0.14.8 | 9.0.45 | 202 | 1 | 832 | Pass |
+| 8.3.37 | 72.1 | 13.48.0 | 1.0.0 | off | 200 | 3 | 821 | Pass |
+| 8.3.37 | 72.1 | 13.48.0 | 1.0.0 | 9.0.45 | 202 | 1 | 832 | Pass |
+| 8.4.29 | 77.1 | 12.77.0 | 0.14.8 | off | 200 | 3 | 821 | Pass |
+| 8.4.29 | 77.1 | 12.77.0 | 0.14.8 | 9.0.45 | 202 | 1 | 832 | Pass |
+| 8.4.29 | 77.1 | 13.48.0 | 1.0.0 | off | 200 | 3 | 821 | Pass |
+| 8.4.29 | 77.1 | 13.48.0 | 1.0.0 | 9.0.45 | 202 | 1 | 832 | Pass |
+| 8.5.13 | 77.1 | 12.77.0 | 0.14.8 | off | 200 | 3 | 821 | Pass |
+| 8.5.13 | 77.1 | 12.77.0 | 0.14.8 | 9.0.45 | 202 | 1 | 832 | Pass |
+| 8.5.13 | 77.1 | 13.48.0 | 1.0.0 | off | 200 | 3 | 821 | Pass |
+| 8.5.13 | 77.1 | 13.48.0 | 1.0.0 | 9.0.45 | 202 | 1 | 832 | Pass |
+
+Without the optional library, three phone formatting tests skip. With it installed, only the missing-dependency test skips. Both branches passed on every PHP and Laravel pairing.
+
+An additional output comparison matched 145 shared samples across all 12 installations, including calendar labels, Indonesian and English spellout, currencies, decimal parsing, DST, text, arrays, blank normalization and distance. Three additional phone samples (ID, US and SG) matched across the six installations with phone support. No package behavior needed correction.
+
+The Laravel 13.48.0 docs app passed `composer test` on PHP 8.4.29 and 8.5.13 (27 tests and 487 assertions each). The docs build passed with a Vite chunk size warning. Chromium verified the installation guide and copy action at 320px.
+
+The docs lockfile requires PHP 8.4.1 or newer, even though the library supports PHP 8.3. The PHP 8.3 platform check rejected the locked dependencies as expected. The installation guide and README now explain this distinction and the docs workflow targets both PHP 8.4 and 8.5. The package requirements are unchanged.
+
+Remote GitHub Actions and Linux-only Peck have not been run locally.

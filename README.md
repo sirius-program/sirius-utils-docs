@@ -2,8 +2,14 @@
 
 Keep two sibling directories named `sirius-utils` and `sirius-utils-docs`. Composer links the local library into `vendor/sirius/utils` using a symlink or Windows junction. Both projects must be present before installing dependencies.
 
-Run `composer install` in the package. For a fresh docs checkout, run `composer setup` here, then `composer test`. Use PHP 8.5 for the docs development tools. Run `npm run dev` while editing the UI. Source edits in the package are visible immediately. After changing the package manifest, run `composer update sirius/utils` here and review the lockfile.
+Run `composer install` in the package. For a fresh docs checkout, run `composer setup` here, then `composer test`. Use PHP 8.4.1 or later in the 8.4 or 8.5 series for the locked docs dependencies. Pest 5 requires PHP 8.4 and the locked Symfony components require PHP 8.4.1. Run `composer check-platform-reqs --lock` before installing. Run `npm run dev` while editing the UI. Source edits in the package are visible immediately. After changing the package manifest, run `composer update sirius/utils` here and review the lockfile.
 
 The docs workflow checks out the sibling package from the same GitHub owner by default. Set the repository variable `SIRIUS_UTILS_REPOSITORY` to override the owner/repository. A private package repository requires a read-only `SIRIUS_UTILS_READ_TOKEN` secret. The package itself has an independent compatibility workflow.
 
-See [the implementation checklist](IMPLEMENTATION_PLAN.md) for feature status. The [installation guide](/docs/installation) is available in the running app.
+## Maintaining the guides
+
+Each API guide in `config/docs.php` identifies its package class with `api`. List the relevant method names in each topic's `methods` array. A topic can override the class for shared entry points. The page reads signatures from the linked package. Keep the English explanations, edge cases, examples and expected outputs in the topic. Run `php artisan test --filter=ApiReferenceTest` to check coverage and `composer test` to verify the complete app.
+
+The package workflow covers PHP 8.3, 8.4 and 8.5 with Laravel 12 and 13, both with and without the optional phone library. The docs workflow tests PHP 8.4 and 8.5 with Laravel 13 and Node.js 22. A local test run covers the installed environment only.
+
+See [the implementation checklist](IMPLEMENTATION_PLAN.md) for verification results. The running app includes the [installation guide](/docs/installation) and [migration notes](/docs/wrappers#migration).

@@ -26,7 +26,7 @@ class Documentation extends Component
             isset($page['topics']) => array_map(fn (array $topic) => $topic['title'], $page['topics']),
             isset($page['result']) => ['example' => 'PHP / Laravel example', 'result' => 'Result'],
             isset($page['code'])   => ['example' => 'Terminal'],
-            default                => ['status' => 'Development status'],
+            default                => ['status' => 'Using the guides'],
         };
 
         $keys = array_keys($pages);

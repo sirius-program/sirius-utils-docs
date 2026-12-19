@@ -18,15 +18,18 @@ test('the package configuration survives Laravel configuration caching', functio
     $path = storage_path('framework/testing/sirius-' . bin2hex(random_bytes(8)) . '.php');
     File::ensureDirectoryExists(dirname($path));
     $process = new Process([PHP_BINARY, 'artisan', 'config:cache'], base_path(), [
-        'APP_CONFIG_CACHE'          => 'storage/framework/testing/' . basename($path),
-        'SIRIUS_UTILS_COUNTRY_CODE' => 'SG',
+        'APP_CONFIG_CACHE'               => 'storage/framework/testing/' . basename($path),
+        'SIRIUS_UTILS_COUNTRY_CODE'      => 'SG',
+        'SIRIUS_UTILS_FALLBACK_CURRENCY' => 'EUR',
     ]);
 
     try {
         $process->mustRun();
         $cached = require $path;
         expect($cached['sirius-utils']['country_code'])->toBe('SG')
-            ->and($cached['sirius-utils']['macros'])->toBeFalse();
+            ->and($cached['sirius-utils']['fallback_currency'])->toBe('EUR')
+            ->and($cached['sirius-utils']['macros'])->toBe(config('sirius-utils.macros'))
+            ->and($cached['docs']['helpers']['number']['api'])->toBe(config('docs.helpers.number.api'));
     } finally {
         File::delete($path);
     }

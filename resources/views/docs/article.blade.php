@@ -16,7 +16,7 @@
         <p>{{ $page['note'] }}</p>
     @endisset
     @isset($page['result'])
-        <p class="text-sm">This example uses built-in PHP or Laravel features. The Sirius Utils API is still in development.</p>
+        <p class="text-sm">This example uses a built-in PHP function and requires no package configuration.</p>
     @endisset
 @else
     <section id="status">

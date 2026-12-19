@@ -29,7 +29,7 @@
                     Laravel helpers.<br><span class="text-(--sir-color-primary)">Less repetition.</span>
                 </h1>
                 <p class="mt-7 max-w-lg text-lg leading-[1.7]">
-                    Explore common Laravel tasks with Sirius Utils. Try the examples in Tinker to work with text, read nested arrays, and format numbers.
+                    Explore common Laravel tasks with Sirius Utils. Try the examples in Tinker to extract initials, select array keys and format numbers.
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <x-sirius::button as="a" wire:navigate :href="route('docs', 'introduction')" variant="primary" size="lg">
@@ -37,7 +37,7 @@
                     </x-sirius::button>
                     <x-sirius::button as="a" href="#example" variant="outline" size="lg">View examples</x-sirius::button>
                 </div>
-                <p class="mt-5 text-xs">Explore the helper guides and Sirius Utilities. File and URL feature PHP and Laravel examples.</p>
+                <p class="mt-5 text-xs">Explore the helper guides and Sirius Utilities. File and URL use built-in PHP functions.</p>
                 <p class="mt-8 flex items-center gap-4 text-xs font-semibold">
                     PHP <span aria-hidden="true">·</span> Laravel <span aria-hidden="true">·</span> Livewire
                 </p>

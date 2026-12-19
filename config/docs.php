@@ -2,32 +2,41 @@
 
 declare(strict_types=1);
 
+use Sirius\Utils\Sirius;
+use Sirius\Utils\Support\SiriusArray;
+use Sirius\Utils\Support\SiriusDateTime;
+use Sirius\Utils\Support\SiriusNumber;
+use Sirius\Utils\Support\SiriusString;
+use Sirius\Utils\Support\Value;
+
 return [
     'guides' => [
         'introduction' => [
             'title'       => 'Introduction',
             'icon'        => 'book-open',
             'description' => 'Sirius Utils is a collection of helpers for everyday tasks in Laravel applications.',
-            'body'        => 'Start with the immutable wrappers to try the shared API. Explore String, Array, Number, Date & Time and Sirius Utilities for package helpers. Other categories use PHP and Laravel examples until their helpers are ready.',
+            'body'        => 'Start with the immutable wrappers to try the shared API. Explore String, Array, Number, Date & Time and Sirius Utilities for package helpers. File and URL are standalone examples using PHP functions.',
         ],
         'installation' => [
             'language'    => 'shell',
             'title'       => 'Installation',
             'icon'        => 'arrow-down-tray',
             'description' => 'This documentation app uses a local Composer package. Keep sirius-utils and sirius-utils-docs in sibling directories.',
-            'body'        => 'Run these commands from sirius-utils-docs. Composer links the package and Laravel discovers its service provider automatically. The two publish commands are optional. They copy the configuration and translations into your application.',
-            'code'        => "composer install\ncomposer show sirius/utils\nphp artisan vendor:publish --tag=sirius-utils-config\nphp artisan vendor:publish --tag=sirius-utils-lang",
+            'body'        => 'The package supports PHP 8.3–8.5 with Laravel 12 or 13 and requires Intl, Mbstring and OpenSSL. The Laravel 13 docs app has its own dependency lockfile. Use PHP 8.4.1 or later in the 8.4 or 8.5 series to run it. Install dependencies in the package first, then run these commands from sirius-utils-docs. Composer links the package and Laravel discovers its service provider automatically. The two publish commands are optional. They copy the configuration and translations into your application.',
+            'code'        => "composer check-platform-reqs --lock\ncomposer install\ncomposer show sirius/utils\nphp artisan vendor:publish --tag=sirius-utils-config\nphp artisan vendor:publish --tag=sirius-utils-lang",
             'note'        => 'The default country code is ID. Set SIRIUS_UTILS_COUNTRY_CODE to override it. No API key or phone library is needed for setup. Run php artisan tinker to try the examples.',
         ],
         'wrappers' => [
+            'api'         => Value::class,
             'title'       => 'Immutable wrappers',
             'icon'        => 'cube',
             'description' => 'Wrap a value, branch into independent chains, and choose an output type. Try each example in Laravel Tinker.',
             'topics'      => [
                 'factories' => [
-                    'title' => 'Create a wrapper',
-                    'body'  => 'Each make($data) factory in Sirius\Utils\Support returns its own wrapper. Use a string or null, a finite number or plain decimal string, a date object or ISO date, or an array. Calendar indices 1–12 stay integers. Decimal strings retain their digits. Invalid values throw InvalidInputException.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['make'],
+                    'title'   => 'Create a wrapper',
+                    'body'    => 'Call make() on a concrete wrapper in Sirius\Utils\Support. In shared signatures, static represents the wrapper you call. Use a string or null, a finite number or plain decimal string, a date object or ISO date, or an array. Calendar indices 1–12 stay integers. Decimal strings retain their digits. Invalid values throw InvalidInputException.',
+                    'code'    => <<<'PHP'
                         use Sirius\Utils\Support\SiriusString;
                         use Sirius\Utils\Support\SiriusNumber;
                         use Sirius\Utils\Support\SiriusDateTime;
@@ -39,9 +48,10 @@ return [
                         PHP,
                 ],
                 'branches' => [
-                    'title' => 'Branch and reset',
-                    'body'  => 'map(callable $transform) validates the result and returns a new wrapper of the same type. value() returns the current value. getOriginal() returns the first input. reset() starts again from that input. Date objects are copied and current dates use CarbonImmutable. Arrays use PHP copy-on-write semantics, so treat nested objects as shared references.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['map', 'value', 'getOriginal', 'reset'],
+                    'title'   => 'Branch and reset',
+                    'body'    => 'map() applies the callback to the underlying value, validates the result and returns a new wrapper of the same type. value() exposes the current display when a number or date has been formatted. getOriginal() returns the first input. reset() starts again from that input. Date objects are copied and current dates use CarbonImmutable. Arrays use PHP copy-on-write semantics, so treat nested objects as shared references.',
+                    'code'    => <<<'PHP'
                         $base = Sirius\Utils\Support\SiriusNumber::make(4);
                         $branch = $base->map(fn ($n) => $n * 2)->map(fn ($n) => $n + 1);
                         $branch->value(); // 9
@@ -50,9 +60,11 @@ return [
                         PHP,
                 ],
                 'entry-points' => [
-                    'title' => 'Factories and shortcuts',
-                    'body'  => 'Use Sirius\Utils\Sirius directly or import Sirius\Utils\Facades\Sirius as a Laravel facade. Both expose string(), number(), dateTime() and array(). Each accepts one optional $data argument. The matching global helpers are sString(), sNumber(), sDateTime() and sArray().',
-                    'code'  => <<<'PHP'
+                    'api'     => Sirius::class,
+                    'methods' => ['string', 'number', 'dateTime', 'array'],
+                    'title'   => 'Factories and shortcuts',
+                    'body'    => 'Use Sirius\Utils\Sirius directly or import Sirius\Utils\Facades\Sirius as a Laravel facade. Both expose string(), number(), dateTime() and array(). Each accepts one optional $data argument. The matching global helpers are sString(), sNumber(), sDateTime() and sArray(). Omit the date argument for the current time. Passing null explicitly raises InvalidInputException.',
+                    'code'    => <<<'PHP'
                         use Sirius\Utils\Sirius;
                         use Sirius\Utils\Facades\Sirius as Utils;
                         Sirius::string('Ada')->value(); // "Ada"
@@ -73,18 +85,20 @@ return [
                         PHP,
                 ],
                 'text' => [
-                    'title' => 'Return text',
-                    'body'  => 'toString() and PHP string casting return native strings. toStr() returns Illuminate\Support\Stringable. Arrays use JSON and invalid UTF-8 raises ConversionException. Dates render as Y-m-d H:i:s in their own timezone without the offset or fractional seconds.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['toString', 'toStr', '__toString'],
+                    'title'   => 'Return text',
+                    'body'    => 'toString() and PHP string casting return native strings. toStr() returns Illuminate\Support\Stringable. Arrays use JSON and invalid UTF-8 raises ConversionException. Dates render as Y-m-d H:i:s in their own timezone without the offset or fractional seconds.',
+                    'code'    => <<<'PHP'
                         sArray(['name' => 'Ada'])->toString(); // {"name":"Ada"}
                         (string) sNumber('1.20'); // "1.20"
                         sString('hello')->toStr()->upper()->toString(); // "HELLO"
                         PHP,
                 ],
                 'convert' => [
-                    'title' => 'Change wrapper type',
-                    'body'  => 'asString() accepts every wrapper. asNumber() accepts a number or decimal string. asDateTime() accepts a date wrapper or ISO date string. asArray() accepts arrays and JSON strings containing an array or object. These methods return new wrappers whose original input is the converted value. Numeric timestamps and JSON scalars are ambiguous and rejected.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['asString', 'asNumber', 'asDateTime', 'asArray'],
+                    'title'   => 'Change wrapper type',
+                    'body'    => 'asString() accepts every wrapper. asNumber() accepts a number or decimal string. asDateTime() accepts a date wrapper or ISO date string. asArray() accepts arrays and JSON strings containing an array or object. These methods return new wrappers whose original input is the converted value. Numeric timestamps and JSON scalars are ambiguous and rejected.',
+                    'code'    => <<<'PHP'
                         sString('12.50')->asNumber()->getOriginal(); // "12.50"
                         sString('2024-02-29')->asDateTime()->value()->day; // 29
                         sString('[1,2]')->asArray()->value(); // [1, 2]
@@ -103,9 +117,10 @@ return [
                         PHP,
                 ],
                 'debug' => [
-                    'title' => 'Inspect a chain',
-                    'body'  => 'dump() shows the wrapper class and current type through Symfony VarDumper, then returns the same instance. dd() shows the same metadata and exits. Neither method prints the original input or the payload. Avoid dumping value() directly when it contains credentials.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['dump', 'dd', '__debugInfo'],
+                    'title'   => 'Inspect a chain',
+                    'body'    => 'dump() shows the wrapper class and current type through Symfony VarDumper, then returns the same instance. dd() shows the same metadata and exits. Neither method prints the original input or the payload. Avoid dumping value() directly when it contains credentials.',
+                    'code'    => <<<'PHP'
                         sString('Ada')->dump()->value(); // Returns "Ada" after dumping metadata
                         sArray(['id' => 7])->dd(); // Shows SiriusArray and array, then exits
                         PHP,
@@ -118,11 +133,24 @@ return [
                         collect(['id' => 7])->sirius()->value(); // ["id" => 7]
                         PHP,
                 ],
+                'migration' => [
+                    'title' => 'Migrate from Sirius Helpers',
+                    'body'  => 'The legacy sirius-program/sirius-helpers package defines conflicting global helpers. Keep a separate copy of the original application with its keys and decoder. Back up data, decode legacy URLs and encrypted fields there, then encode them with the new helpers in a controlled migration. Verify round trips before switching traffic. Avoid logging plaintext. Update call sites to keep the new wrapper returned by each transformation.',
+                    'code'  => <<<'PHP'
+                        $label = sString('Ada Lovelace')->toInitials();
+                        $label->toString(); // "AL" as a native string
+                        $label->toStr()->lower()->toString(); // "al" via Laravel Stringable
+                        sNumber('12.50')->toDecimal(); // "12.50" with its exact scale
+                        sNumber('12.50')->toNumber(); // 12.5 as a native float
+                        sArray(['id' => 7])->toArr(); // ['id' => 7] as a PHP array
+                        PHP,
+                ],
             ],
         ],
     ],
     'helpers' => [
         'string' => [
+            'api'         => SiriusString::class,
             'title'       => 'String',
             'icon'        => 'language',
             'color'       => '#2563eb',
@@ -132,27 +160,30 @@ return [
             'result'      => 'AL',
             'topics'      => [
                 'example' => [
-                    'title' => 'Encode with urlSafe()',
-                    'body'  => 'Start with sString($text). Each transformation returns a new SiriusString. Call value() or toString() to read the result. urlSafe() encodes arbitrary bytes as unpadded Base64URL. It does not encrypt the input or format a URL slug.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['urlSafe'],
+                    'title'   => 'Encode with urlSafe()',
+                    'body'    => 'Start with sString($text). Each transformation returns a new SiriusString. Call value() or toString() to read the result. urlSafe() encodes arbitrary bytes as unpadded Base64URL. It does not encrypt the input or format a URL slug.',
+                    'code'    => <<<'PHP'
                         $safe = sString('Hello!')->urlSafe();
                         $safe->value(); // "SGVsbG8h"
                         sString("\xfb\xff")->urlSafe()->value(); // "-_8"
                         PHP,
                 ],
                 'result' => [
-                    'title' => 'Decode the result with urlUnsafe()',
-                    'body'  => 'urlUnsafe() accepts canonical unpadded Base64URL. Extra padding, whitespace, invalid characters and malformed lengths throw Sirius\Utils\Exceptions\InvalidInputException. Empty strings round-trip unchanged.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['urlUnsafe'],
+                    'title'   => 'Decode the result with urlUnsafe()',
+                    'body'    => 'urlUnsafe() accepts canonical unpadded Base64URL. Extra padding, whitespace, invalid characters and malformed lengths throw Sirius\Utils\Exceptions\InvalidInputException. Empty strings round-trip unchanged.',
+                    'code'    => <<<'PHP'
                         sString('SGVsbG8h')->urlUnsafe()->value(); // "Hello!"
                         sString('東京')->urlSafe()->urlUnsafe()->value(); // "東京"
                         PHP,
                 ],
                 'initials' => [
-                    'title'  => 'Extract initials',
-                    'output' => ['AL', 'ÉM', 'ÉMD'],
-                    'body'   => 'toInitials(int $length = 2) uppercases the first Unicode grapheme of each whitespace-separated word. Zero includes every word. Blank input returns an empty string. Negative lengths and invalid UTF-8 throw InvalidInputException.',
-                    'code'   => <<<'PHP'
+                    'methods' => ['toInitials'],
+                    'title'   => 'Extract initials',
+                    'output'  => ['AL', 'ÉM', 'ÉMD'],
+                    'body'    => 'toInitials(int $length = 2) uppercases the first Unicode grapheme of each whitespace-separated word. Zero includes every word. Blank input returns an empty string. Negative lengths and invalid UTF-8 throw InvalidInputException.',
+                    'code'    => <<<'PHP'
                         sString('Ada Lovelace')->toInitials()->toString();
                         sString('Émilie  Marie Dupont')->toInitials()->value();
                         sString('Émilie  Marie Dupont')->toInitials(0)->value();
@@ -166,17 +197,19 @@ return [
                         PHP,
                 ],
                 'encryption' => [
-                    'title' => 'Encrypt with AES-256-CBC',
-                    'body'  => 'aesEncrypt(?string $salt = null) returns a SiriusString containing versioned, URL-safe ciphertext. Configure a 32-byte APP_KEY in raw or Laravel base64 form. The optional salt argument adds context to HKDF-SHA256. Each call uses fresh random salt and a fresh IV. Laravel Encrypter authenticates the ciphertext. Store the returned string, not the wrapper, which retains its original input.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['aesEncrypt'],
+                    'title'   => 'Encrypt with AES-256-CBC',
+                    'body'    => 'aesEncrypt(?string $salt = null) returns a SiriusString containing versioned, URL-safe ciphertext. Configure a 32-byte APP_KEY in raw or Laravel base64 form. The optional salt argument adds context to HKDF-SHA256. Each call uses fresh random salt and a fresh IV. Laravel Encrypter authenticates the ciphertext. Store the returned string, not the wrapper, which retains its original input.',
+                    'code'    => <<<'PHP'
                         $token = sString('Order 42')->aesEncrypt('orders')->toString();
                         sString($token)->aesDecrypt('orders')->value(); // "Order 42"
                         PHP,
                 ],
                 'decryption' => [
-                    'title' => 'Decrypt and handle errors',
-                    'body'  => 'aesDecrypt(?string $salt = null) requires the same key and context. It returns a SiriusString and throws Sirius\Utils\Exceptions\EncryptionException on failure. Missing keys, unsupported versions and altered data are rejected. Keep old keys available for migration. Decode legacy ciphertext with its original library and re-encrypt it before switching packages.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['aesDecrypt'],
+                    'title'   => 'Decrypt and handle errors',
+                    'body'    => 'aesDecrypt(?string $salt = null) requires the same key and context. It returns a SiriusString and throws Sirius\Utils\Exceptions\EncryptionException on failure. Missing keys, unsupported versions and altered data are rejected. Keep old keys available for migration. Decode legacy ciphertext with its original library and re-encrypt it before switching packages.',
+                    'code'    => <<<'PHP'
                         $token = sString('Order 42')->aesEncrypt()->value();
                         try {
                             sString($token)->aesDecrypt('wrong context');
@@ -186,9 +219,10 @@ return [
                         PHP,
                 ],
                 'fragment' => [
-                    'title' => 'Recognize a phone fragment',
-                    'body'  => 'isPhoneNumberFragment(): bool checks for at least one ASCII digit. Spaces, parentheses, plus signs and hyphens are allowed anywhere. This does not validate a complete number and works without the phone library.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['isPhoneNumberFragment'],
+                    'title'   => 'Recognize a phone fragment',
+                    'body'    => 'isPhoneNumberFragment() checks for at least one ASCII digit. Spaces, parentheses, plus signs and hyphens are allowed anywhere. This does not validate a complete number and works without the phone library.',
+                    'code'    => <<<'PHP'
                         sString('+62')->isPhoneNumberFragment(); // true
                         sString('(021) 123-456')->isPhoneNumberFragment(); // true
                         sString('---')->isPhoneNumberFragment(); // false
@@ -204,9 +238,10 @@ return [
                         PHP,
                 ],
                 'phone-format' => [
-                    'title' => 'Format a phone number',
-                    'body'  => 'toPhoneNumber(bool $zeroPrefix = false, ?string $countryCode = null) returns a SiriusString. Use an ISO alpha-2 region such as ID or US to parse local numbers. If omitted, sirius-utils.country_code defaults to ID. An international prefix identifies the number’s own region. Invalid regions and invalid numbers throw InvalidInputException. Set zeroPrefix to true for national formatting. Countries such as the US do not add a leading zero.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['toPhoneNumber'],
+                    'title'   => 'Format a phone number',
+                    'body'    => 'toPhoneNumber(bool $zeroPrefix = false, ?string $countryCode = null) returns a SiriusString. Use an ISO alpha-2 region such as ID or US to parse local numbers. If omitted, sirius-utils.country_code defaults to ID. An international prefix identifies the number’s own region. Invalid regions and invalid numbers throw InvalidInputException. Set zeroPrefix to true for national formatting. Countries such as the US do not add a leading zero.',
+                    'code'    => <<<'PHP'
                         $phone = sString('081234567890');
                         $phone->toPhoneNumber(false, 'ID')->value(); // "+62 812-3456-7890"
                         $phone->toPhoneNumber(true, 'ID')->value(); // "0812-3456-7890"
@@ -214,9 +249,10 @@ return [
                         PHP,
                 ],
                 'phone-digits' => [
-                    'title' => 'Keep only phone digits',
-                    'body'  => 'sanitizePhoneNumber(bool $zeroPrefix = false, ?string $countryCode = null) validates the number using the same region and exception rules. It returns a SiriusString with digits only. The default includes the calling code without a plus sign. National mode follows local prefix rules. Extensions are excluded.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['sanitizePhoneNumber'],
+                    'title'   => 'Keep only phone digits',
+                    'body'    => 'sanitizePhoneNumber(bool $zeroPrefix = false, ?string $countryCode = null) validates the number using the same region and exception rules. It returns a SiriusString with digits only. The default includes the calling code without a plus sign. National mode follows local prefix rules. Extensions are excluded.',
+                    'code'    => <<<'PHP'
                         $phone = sString('+62 812-3456-7890');
                         $phone->sanitizePhoneNumber()->value(); // "6281234567890"
                         $phone->sanitizePhoneNumber(true)->value(); // "081234567890"
@@ -226,6 +262,7 @@ return [
             ],
         ],
         'array' => [
+            'api'         => SiriusArray::class,
             'title'       => 'Array',
             'icon'        => 'squares-2x2',
             'color'       => '#8950df',
@@ -235,9 +272,10 @@ return [
             'result'      => '{"name":"Ayu","id":7}',
             'topics'      => [
                 'sort' => [
-                    'title' => 'Select and order keys',
-                    'body'  => 'sortKeysBy(array $listOfKeys = []) returns a new wrapper with only the requested keys, in the order of their first appearance. Missing and repeated keys are ignored. Pass an empty list to keep the current array. sortKeyByListOf() is an alias.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['sortKeysBy', 'sortKeyByListOf'],
+                    'title'   => 'Select and order keys',
+                    'body'    => 'sortKeysBy(array $listOfKeys = []) returns a new wrapper with only the requested keys, in the order of their first appearance. Missing and repeated keys are ignored. Pass an empty list to keep the current array. sortKeyByListOf() is an alias.',
+                    'code'    => <<<'PHP'
                         $row = sArray(['id' => 7, 'name' => 'Ayu', 'private' => true]);
                         $public = $row->sortKeysBy(['name', 'missing', 'id', 'name']);
                         $public->value(); // ['name' => 'Ayu', 'id' => 7]
@@ -255,9 +293,10 @@ return [
                         PHP,
                 ],
                 'export' => [
-                    'title' => 'Export or reset an array',
-                    'body'  => 'toArr() returns a native PHP array with the current keys and values. getOriginal() retrieves the first input. reset() starts a new chain from that input. PHP arrays use copy-on-write. Objects inside the array are still shared.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['toArr'],
+                    'title'   => 'Export or reset an array',
+                    'body'    => 'toArr() returns a native PHP array with the current keys and values. getOriginal() retrieves the first input. reset() starts a new chain from that input. PHP arrays use copy-on-write. Objects inside the array are still shared.',
+                    'code'    => <<<'PHP'
                         $row = sArray(['id' => 7, 'name' => 'Ayu'])->sortKeysBy(['name']);
                         $row->toArr(); // ['name' => 'Ayu']
                         $row->getOriginal(); // ['id' => 7, 'name' => 'Ayu']
@@ -265,9 +304,10 @@ return [
                         PHP,
                 ],
                 'collection' => [
-                    'title' => 'Work with Laravel collections',
-                    'body'  => 'collect() creates a new Illuminate\Support\Collection from the current array. To start from a collection, set macros to true in config/sirius-utils.php and refresh cached configuration. The optional sirius() macro preserves the collection keys and leaves an existing macro of the same name in place.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['collect'],
+                    'title'   => 'Work with Laravel collections',
+                    'body'    => 'collect() creates a new Illuminate\Support\Collection from the current array. To start from a collection, set macros to true in config/sirius-utils.php and refresh cached configuration. The optional sirius() macro preserves the collection keys and leaves an existing macro of the same name in place.',
+                    'code'    => <<<'PHP'
                         $row = sArray(['id' => 7, 'name' => 'Ayu']);
                         $collection = $row->collect();
                         $collection->forget('id')->all(); // ['name' => 'Ayu']
@@ -278,9 +318,10 @@ return [
                         PHP,
                 ],
                 'iteration' => [
-                    'title' => 'Iterate and count',
-                    'body'  => 'Use foreach directly on the wrapper. count() reports the current number of entries, including null values. Each call to getIterator() starts an independent generator. In a while loop, check valid() so a null value does not end the loop.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['getIterator', 'count'],
+                    'title'   => 'Iterate and count',
+                    'body'    => 'Use foreach directly on the wrapper. count() reports the current number of entries, including null values. Each call to getIterator() starts an independent generator. In a while loop, check valid() so a null value does not end the loop.',
+                    'code'    => <<<'PHP'
                         $items = sArray([4 => null, 'name' => 'Ayu']);
                         count($items); // 2
                         foreach ($items as $key => $value) {
@@ -294,9 +335,10 @@ return [
                         PHP,
                 ],
                 'offsets' => [
-                    'title' => 'Read keys safely',
-                    'body'  => 'Bracket access returns null for missing or invalid keys. On this wrapper, isset() checks key existence, so it returns true for an entry containing null. Assignment, appending and unset() throw LogicException. Use map() to create a new wrapper with updated data.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['offsetExists', 'offsetGet', 'offsetSet', 'offsetUnset'],
+                    'title'   => 'Read keys safely',
+                    'body'    => 'Bracket access returns null for missing or invalid keys. On this wrapper, isset() checks key existence, so it returns true for an entry containing null. Assignment, appending and unset() throw LogicException. Use map() to create a new wrapper with updated data.',
+                    'code'    => <<<'PHP'
                         $row = sArray(['name' => 'Ayu', 'email' => null]);
                         $row['name']; // "Ayu"
                         isset($row['email']); // true
@@ -307,10 +349,11 @@ return [
                         PHP,
                 ],
                 'json' => [
-                    'title'  => 'Serialize to JSON',
-                    'output' => ['{"name":"Ayu","id":7}', '{"4":null}', '[1,2]'],
-                    'body'   => 'json_encode() serializes the current values in key order. Sequential integer keys starting at zero produce a JSON list. Sparse or named keys produce an object. toString() preserves Unicode and throws ConversionException if encoding fails. Use asString()->asArray() to read the encoded data back into a wrapper.',
-                    'code'   => <<<'PHP'
+                    'methods' => ['jsonSerialize'],
+                    'title'   => 'Serialize to JSON',
+                    'output'  => ['{"name":"Ayu","id":7}', '{"4":null}', '[1,2]'],
+                    'body'    => 'json_encode() serializes the current values in key order. Sequential integer keys starting at zero produce a JSON list. Sparse or named keys produce an object. toString() preserves Unicode and throws ConversionException if encoding fails. Use asString()->asArray() to read the encoded data back into a wrapper.',
+                    'code'    => <<<'PHP'
                         $row = sArray(['id' => 7, 'name' => 'Ayu', 'private' => true]);
                         $public = $row->sortKeysBy(['name', 'id']);
                         json_encode($public, JSON_THROW_ON_ERROR); // {"name":"Ayu","id":7}
@@ -322,6 +365,7 @@ return [
             ],
         ],
         'number' => [
+            'api'         => SiriusNumber::class,
             'title'       => 'Number',
             'icon'        => 'hashtag',
             'color'       => '#059669',
@@ -331,18 +375,20 @@ return [
             'result'      => '12500.00',
             'topics'      => [
                 'parse' => [
-                    'title' => 'Parse localized input',
-                    'body'  => 'sNumber($data) accepts integers, finite floats and plain decimal strings with a dot. Use a string for money because a float can lose digits before it reaches the wrapper. SiriusNumber::parseLocalized(string $data, ?string $locale = null) accepts a complete localized decimal, checks grouping and returns a SiriusNumber with the normalized input as its original. InvalidInputException covers bad separators, trailing text and invalid locales.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['parseLocalized'],
+                    'title'   => 'Parse localized input',
+                    'body'    => 'sNumber($data) accepts integers, finite floats and plain decimal strings with a dot. Use a string for money because a float can lose digits before it reaches the wrapper. SiriusNumber::parseLocalized(string $data, ?string $locale = null) accepts a complete localized decimal, checks grouping and returns a SiriusNumber with the normalized input as its original. InvalidInputException covers bad separators, trailing text and invalid locales.',
+                    'code'    => <<<'PHP'
                         use Sirius\Utils\Support\SiriusNumber;
                         SiriusNumber::parseLocalized('1.234,56', 'id_ID')->value(); // "1234.56"
                         sNumber('9007199254740993.01')->toDecimal(); // "9007199254740993.01"
                         PHP,
                 ],
                 'convert' => [
-                    'title' => 'Convert numbers',
-                    'body'  => 'toInt() truncates toward zero. toFloat() explicitly converts to a native float. Both return new wrappers. toNumber() returns an int or float, and toDecimal() returns an exact decimal string. Native conversions can lose precision and throw ConversionException on overflow or underflow. Use getOriginal() to recover the input.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['toInt', 'toFloat', 'toNumber', 'toDecimal'],
+                    'title'   => 'Convert numbers',
+                    'body'    => 'toInt() truncates toward zero. toFloat() explicitly converts to a native float. Both return new wrappers. toNumber() returns an int or float, and toDecimal() returns an exact decimal string. Native conversions can lose precision and throw ConversionException on overflow or underflow. Use getOriginal() to recover the input.',
+                    'code'    => <<<'PHP'
                         $price = sNumber('-12.90');
                         $price->toInt()->value(); // -12
                         $price->toFloat()->value(); // -12.9
@@ -351,9 +397,10 @@ return [
                         PHP,
                 ],
                 'rounding' => [
-                    'title' => 'Round with signed precision',
-                    'body'  => 'round(int $decimal = 0) uses HALF_UP, so ties round away from zero. ceil() rounds toward positive infinity and floor() toward negative infinity with the same parameter. Negative precision rounds to tens, hundreds and larger units. Each returns a wrapper with a float for value() and the exact result for toDecimal(). Precision is limited to ±10,000 places.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['round', 'ceil', 'floor'],
+                    'title'   => 'Round with signed precision',
+                    'body'    => 'round(int $decimal = 0) uses HALF_UP, so ties round away from zero. ceil() rounds toward positive infinity and floor() toward negative infinity with the same parameter. Negative precision rounds to tens, hundreds and larger units. Each returns a wrapper with a float for value() and the exact result for toDecimal(). Precision is limited to ±10,000 places.',
+                    'code'    => <<<'PHP'
                         sNumber('1.005')->round(2)->value(); // 1.01
                         sNumber(-1.25)->ceil()->value(); // -1.0
                         sNumber(-1.25)->floor()->value(); // -2.0
@@ -361,18 +408,20 @@ return [
                         PHP,
                 ],
                 'cents' => [
-                    'title' => 'Convert cents',
-                    'body'  => 'toCent() multiplies by 100 and rounds fractional cents HALF_UP. Its value is an integer when it fits, otherwise a decimal string. fromCent() divides by 100 exactly. Both return new wrappers. The factor is always 100 regardless of currency.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['toCent', 'fromCent'],
+                    'title'   => 'Convert cents',
+                    'body'    => 'toCent() multiplies by 100 and rounds fractional cents HALF_UP. Its value is an integer when it fits, otherwise a decimal string. fromCent() divides by 100 exactly. Both return new wrappers. The factor is always 100 regardless of currency.',
+                    'code'    => <<<'PHP'
                         sNumber('12.50')->toCent()->value(); // 1250
                         sNumber(1250)->fromCent()->toDecimal(); // "12.50"
                         sNumber('-1.005')->toCent()->value(); // -101
                         PHP,
                 ],
                 'roman' => [
-                    'title' => 'Roman numerals',
-                    'body'  => 'toRoman() accepts whole numbers from 1 through 3999. Zero, fractions, negatives and larger values throw InvalidInputException. The new wrapper displays uppercase numerals while retaining its numeric value for further operations.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['toRoman'],
+                    'title'   => 'Roman numerals',
+                    'body'    => 'toRoman() accepts whole numbers from 1 through 3999. Zero, fractions, negatives and larger values throw InvalidInputException. The new wrapper displays uppercase numerals while retaining its numeric value for further operations.',
+                    'code'    => <<<'PHP'
                         $roman = sNumber(1994)->toRoman();
                         $roman->value(); // "MCMXCIV"
                         $roman->toNumber(); // 1994
@@ -387,18 +436,20 @@ return [
                         PHP,
                 ],
                 'format' => [
-                    'title' => 'Group decimal digits',
-                    'body'  => 'format(?string $locale = null, ?int $decimal = null) returns a wrapper with localized grouping. Omit decimal to keep the current scale. Supply 0–10,000 decimal places for fixed precision. Display rounding uses HALF_UP and leaves the underlying amount unchanged.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['format'],
+                    'title'   => 'Group decimal digits',
+                    'body'    => 'format(?string $locale = null, ?int $decimal = null) returns a wrapper with localized grouping. Omit decimal to keep the current scale. Supply 0–10,000 decimal places for fixed precision. Display rounding uses HALF_UP and leaves the underlying amount unchanged.',
+                    'code'    => <<<'PHP'
                         sNumber('1234.50')->format('id_ID')->value(); // "1.234,50"
                         sNumber(12345678)->format('en_IN')->value(); // "1,23,45,678"
                         sNumber('1.005')->format('en_US', 2)->value(); // "1.01"
                         PHP,
                 ],
                 'currency' => [
-                    'title' => 'Format a currency',
-                    'body'  => 'toCurrency(?string $locale = null, ?string $currency = null, ?int $decimal = null) uses a three-letter currency code. The default precision comes from Intl. Invalid locale, code syntax or precision raises InvalidInputException. The wrapper keeps the exact amount for further calculations. ICU versions can differ in spacing and symbol placement.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['toCurrency'],
+                    'title'   => 'Format a currency',
+                    'body'    => 'toCurrency(?string $locale = null, ?string $currency = null, ?int $decimal = null) uses a three-letter currency code. The default precision comes from Intl. Invalid locale, code syntax or precision raises InvalidInputException. The wrapper keeps the exact amount for further calculations. ICU versions can differ in spacing and symbol placement.',
+                    'code'    => <<<'PHP'
                         $amount = sNumber('12500.50')->toCurrency('id_ID', 'USD');
                         $amount->value(); // "US$12.500,50"
                         $amount->toDecimal(); // "12500.50"
@@ -406,9 +457,10 @@ return [
                         PHP,
                 ],
                 'spell' => [
-                    'title' => 'Spell numbers',
-                    'body'  => 'spell(?string $locale = null) uses Intl to write numbers in words. It preserves the native spelling and capitalization, so Indonesian zero reads nol on ICU 77.1 and kosong on ICU 72.1. The examples use ICU 77.1. Use toDecimal() to recover the exact amount. ConversionException signals a value outside the supported native range or precision.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['spell'],
+                    'title'   => 'Spell numbers',
+                    'body'    => 'spell(?string $locale = null) uses Intl to write numbers in words. It preserves the native spelling and capitalization, so Indonesian zero reads nol on ICU 77.1 and kosong on ICU 72.1. The examples use ICU 77.1. Use toDecimal() to recover the exact amount. ConversionException signals a value outside the supported native range or precision.',
+                    'code'    => <<<'PHP'
                         sNumber(0)->spell('id')->value(); // "nol"
                         sNumber(0)->spell('id_ID')->value(); // "nol"
                         sNumber('12.05')->spell('id_ID')->value(); // "dua belas koma nol lima"
@@ -429,6 +481,7 @@ return [
             ],
         ],
         'date-time' => [
+            'api'         => SiriusDateTime::class,
             'title'       => 'Date & Time',
             'icon'        => 'calendar-days',
             'color'       => '#e78113',
@@ -438,18 +491,20 @@ return [
             'result'      => '2024-02-29 00:00:00',
             'topics'      => [
                 'input' => [
-                    'title' => 'Dates and timezones',
-                    'body'  => 'sDateTime() uses the current time. Supply YYYY-MM-DD, an ISO date with time, or a DateTimeInterface object such as Carbon. Explicit offsets and object timezones take priority over app.timezone. The wrapper keeps an immutable snapshot. Impossible dates, local times skipped by daylight saving and relative text raise InvalidInputException.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['now'],
+                    'title'   => 'Dates and timezones',
+                    'body'    => 'sDateTime() and SiriusDateTime::now() use the current time in the app timezone. Supply YYYY-MM-DD, an ISO date with time, or a DateTimeInterface object such as Carbon. Explicit offsets and object timezones take priority over app.timezone. The wrapper keeps an immutable snapshot. Impossible dates, local times skipped by daylight saving and relative text raise InvalidInputException.',
+                    'code'    => <<<'PHP'
                         sDateTime('2024-02-29')->toString(); // "2024-02-29 00:00:00"
                         sDateTime('2024-02-29T18:00:00+07:00')->value()->timezoneName; // "+07:00"
                         sDateTime(new DateTimeImmutable('2024-02-29', new DateTimeZone('UTC')));
                         PHP,
                 ],
                 'timestamps' => [
-                    'title' => 'Unix timestamps',
-                    'body'  => 'Integers 1–12 are calendar indices. Use fromTimestamp(int $timestamp, DateTimeZone|string|null $timezone = null) for Unix seconds, including negative values. The default timezone is app.timezone. getOriginal() returns the supplied seconds. reset() restores the initial instant and timezone.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['fromTimestamp'],
+                    'title'   => 'Unix timestamps',
+                    'body'    => 'Integers 1–12 are calendar indices. Use fromTimestamp(int $timestamp, DateTimeZone|string|null $timezone = null) for Unix seconds, including negative values. The default timezone is app.timezone. getOriginal() returns the supplied seconds. reset() restores the initial instant and timezone.',
+                    'code'    => <<<'PHP'
                         use Sirius\Utils\Support\SiriusDateTime;
                         $epoch = SiriusDateTime::fromTimestamp(0, 'Asia/Jakarta');
                         $epoch->toString(); // "1970-01-01 07:00:00"
@@ -457,9 +512,10 @@ return [
                         PHP,
                 ],
                 'format' => [
-                    'title' => 'Format a date',
-                    'body'  => 'format(string $format = \'Y-m-d H:i:s\') accepts PHP date patterns and returns a new wrapper. value(), toStr() and a string cast expose the formatted text. Each new format starts from the underlying date. A calendar index alone cannot be formatted as a full date.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['format'],
+                    'title'   => 'Format a date',
+                    'body'    => 'format(string $format = \'Y-m-d H:i:s\') accepts PHP date patterns and returns a new wrapper. value(), toStr() and a string cast expose the formatted text. Each new format starts from the underlying date. A calendar index alone cannot be formatted as a full date.',
+                    'code'    => <<<'PHP'
                         $date = sDateTime('2024-02-29T23:45:12+07:00');
                         $label = $date->format('d/m/Y');
                         $label->value(); // "29/02/2024"
@@ -468,9 +524,10 @@ return [
                         PHP,
                 ],
                 'carbon' => [
-                    'title' => 'Convert to Carbon',
-                    'body'  => 'toCarbon() returns an independent mutable Carbon instance with the original timezone and microseconds. Convert the copy to a different timezone or use map() to keep working with an immutable chain. Both format() and toCarbon() throw InvalidInputException on a calendar index.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['toCarbon'],
+                    'title'   => 'Convert to Carbon',
+                    'body'    => 'toCarbon() returns an independent mutable Carbon instance with the original timezone and microseconds. Convert the copy to a different timezone or use map() to keep working with an immutable chain. Both format() and toCarbon() throw InvalidInputException on a calendar index.',
+                    'code'    => <<<'PHP'
                         $date = sDateTime('2024-02-29T23:45:12+07:00');
                         $date->toCarbon()->utc()->format('H:i'); // "16:45"
                         $date->format('H:i')->value(); // "23:45"
@@ -478,9 +535,10 @@ return [
                         PHP,
                 ],
                 'months' => [
-                    'title' => 'Month names',
-                    'body'  => 'toLongMonth() and toShortMonth() use the active Laravel locale when called. Pass a local date or an integer from 1 through 12. The wrapper retains the numeric index or date, so you can change the label without parsing text.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['toLongMonth', 'toShortMonth'],
+                    'title'   => 'Month names',
+                    'body'    => 'toLongMonth() and toShortMonth() use the active Laravel locale when called. Pass a local date or an integer from 1 through 12. The wrapper retains the numeric index or date, so you can change the label without parsing text.',
+                    'code'    => <<<'PHP'
                         app()->setLocale('en');
                         sDateTime(2)->toLongMonth()->value(); // "February"
                         sDateTime('2024-01-01')->toShortMonth()->value(); // "Jan"
@@ -489,9 +547,10 @@ return [
                         PHP,
                 ],
                 'weekdays' => [
-                    'title' => 'Weekday names',
-                    'body'  => 'toLongDay() and toShortDay() use ISO weekday numbers from Monday (1) through Sunday (7). For a date, the weekday follows its own timezone. Invalid indices throw InvalidInputException.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['toLongDay', 'toShortDay'],
+                    'title'   => 'Weekday names',
+                    'body'    => 'toLongDay() and toShortDay() use ISO weekday numbers from Monday (1) through Sunday (7). For a date, the weekday follows its own timezone. Invalid indices throw InvalidInputException.',
+                    'code'    => <<<'PHP'
                         app()->setLocale('en');
                         sDateTime('2024-01-01')->toLongDay()->value(); // "Monday"
                         sDateTime(6)->toShortDay()->value(); // "Sat"
@@ -500,9 +559,10 @@ return [
                         PHP,
                 ],
                 'lists' => [
-                    'title' => 'Build calendar lists',
-                    'body'  => 'getAllMonths() and getAllDays() return arrays for calendar menus. Both accept an optional IntlDateFormatter and an ICU pattern. Without a formatter, each call creates one with the active locale, FULL date style and NONE time style. Use MMMM for full month names and EEEE for full weekdays. Both are defaults. ICU patterns differ from the PHP patterns used by format().',
-                    'code'  => <<<'PHP'
+                    'methods' => ['getAllMonths', 'getAllDays'],
+                    'title'   => 'Build calendar lists',
+                    'body'    => 'getAllMonths() and getAllDays() return arrays for calendar menus. Both accept an optional IntlDateFormatter and an ICU pattern. Without a formatter, each call creates one with the active locale, FULL date style and NONE time style. Use MMMM for full month names and EEEE for full weekdays. Both are defaults. ICU patterns differ from the PHP patterns used by format().',
+                    'code'    => <<<'PHP'
                         use Sirius\Utils\Support\SiriusDateTime;
                         app()->setLocale('en');
                         SiriusDateTime::getAllMonths()[2]; // "February"
@@ -529,6 +589,7 @@ return [
             ],
         ],
         'utilities' => [
+            'api'         => Sirius::class,
             'title'       => 'Sirius Utilities',
             'icon'        => 'globe-alt',
             'color'       => '#0d9488',
@@ -538,10 +599,11 @@ return [
             'result'      => '111194.93',
             'topics'      => [
                 'distance' => [
-                    'title'  => 'Measure distance in meters',
-                    'output' => ['111194.93', '222389.85'],
-                    'body'   => 'calculateDistanceInMeters(float $latitudeFrom, float $longitudeFrom, float $latitudeTo, float $longitudeTo, float $earthRadius = 6371000): float uses the Haversine formula for the shortest arc on a sphere. Supply degrees and a radius in meters. The result is unrounded. Latitudes outside ±90, longitudes outside ±180, nonfinite values and nonpositive radii throw InvalidInputException.',
-                    'code'   => <<<'PHP'
+                    'methods' => ['calculateDistanceInMeters'],
+                    'title'   => 'Measure distance in meters',
+                    'output'  => ['111194.93', '222389.85'],
+                    'body'    => 'calculateDistanceInMeters() uses the Haversine formula for the shortest arc on a sphere. Supply degrees and a radius in meters. The result is unrounded. Latitudes outside ±90, longitudes outside ±180, nonfinite values and nonpositive radii throw InvalidInputException.',
+                    'code'    => <<<'PHP'
                         use Sirius\Utils\Sirius;
                         $meters = Sirius::calculateDistanceInMeters(0, 0, 0, 1);
                         round($meters, 2); // 111194.93
@@ -550,9 +612,10 @@ return [
                         PHP,
                 ],
                 'blank' => [
-                    'title' => 'Normalize blank values',
-                    'body'  => 'setNullIfBlank(mixed $data, bool $keepZero = false, bool $keepEmptyArray = false, bool $keepEmptyString = false): mixed walks nested arrays and preserves keys. It replaces 0, 0.0, "0", empty arrays, empty strings and whitespace-only strings with null. It leaves objects, booleans and nonblank values unchanged.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['setNullIfBlank'],
+                    'title'   => 'Normalize blank values',
+                    'body'    => 'setNullIfBlank() walks nested arrays and preserves keys. It replaces 0, 0.0, "0", empty arrays, empty strings and whitespace-only strings with null. It leaves objects, booleans and nonblank values unchanged.',
+                    'code'    => <<<'PHP'
                         use Sirius\Utils\Sirius;
                         $data = [0, 1, '', 2, null, 3, ['', 2, []]];
                         Sirius::setNullIfBlank($data);
@@ -574,9 +637,10 @@ return [
                         PHP,
                 ],
                 'country' => [
-                    'title' => 'Look up a country',
-                    'body'  => 'Set REST_COUNTRIES_API_KEY in the server environment and refresh cached configuration. getCountry(string $countryCode): array trims and uppercases an ISO alpha-2 or alpha-3 code. Laravel sends the key as a bearer token to the REST Countries v5 API. Keep it out of URLs, examples and request logs. Publish settings with php artisan vendor:publish --tag=sirius-utils-config.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['getCountry'],
+                    'title'   => 'Look up a country',
+                    'body'    => 'Set REST_COUNTRIES_API_KEY in the server environment and refresh cached configuration. getCountry(string $countryCode): array trims and uppercases an ISO alpha-2 or alpha-3 code. Laravel sends the key as a bearer token to the REST Countries v5 API. Keep it out of URLs, examples and request logs. Publish settings with php artisan vendor:publish --tag=sirius-utils-config.',
+                    'code'    => <<<'PHP'
                         use Sirius\Utils\Sirius;
                         $country = Sirius::getCountry('id');
                         $country['names']['common']; // "Indonesia"
@@ -595,9 +659,10 @@ return [
                         PHP,
                 ],
                 'cache' => [
-                    'title' => 'Cache and refresh a country',
-                    'body'  => 'Only valid records are cached. By default the key sirius-country-{CODE} lasts forever in the default Laravel cache store. ID and IDN have separate entries. A valid hit needs no HTTP request or API key. forgetCountry(string $countryCode): bool removes one entry from the configured store. The next lookup fetches it again.',
-                    'code'  => <<<'PHP'
+                    'methods' => ['forgetCountry'],
+                    'title'   => 'Cache and refresh a country',
+                    'body'    => 'Only valid records are cached. By default the key sirius-country-{CODE} lasts forever in the default Laravel cache store. ID and IDN have separate entries. A valid hit needs no HTTP request or API key. forgetCountry(string $countryCode): bool removes one entry from the configured store. The next lookup fetches it again.',
+                    'code'    => <<<'PHP'
                         use Sirius\Utils\Sirius;
                         Sirius::getCountry('id'); // Stores sirius-country-ID
                         Sirius::getCountry('ID'); // Reads the same entry
@@ -608,12 +673,14 @@ return [
                     'title' => 'Configure caching and retries',
                     'body'  => 'In config/sirius-utils.php, countries.enabled controls cache reads and writes. Set it to false to request fresh data every time. store defaults to null for the Laravel default store. ttl is null for indefinite storage or a positive integer in seconds. timeout is a positive integer in seconds per attempt, default 10. retries defaults to 2 extra attempts. Choose 0–3 for connection failures and HTTP 5xx responses. Authentication and rate limit errors are returned immediately.',
                     'code'  => <<<'PHP'
-                        // Example overrides inside the countries configuration array
-                        'enabled' => true,
-                        'store' => null,
-                        'ttl' => 3600,
-                        'timeout' => 5,
-                        'retries' => 1,
+                        config([
+                            'sirius-utils.countries.enabled' => true,
+                            'sirius-utils.countries.store' => null,
+                            'sirius-utils.countries.ttl' => 3600,
+                            'sirius-utils.countries.timeout' => 5,
+                            'sirius-utils.countries.retries' => 1,
+                        ]);
+                        config('sirius-utils.countries.ttl'); // 3600
                         PHP,
                 ],
                 'errors' => [

@@ -1,6 +1,15 @@
+@use('App\Support\MethodSignature')
+
 @foreach($page['topics'] as $id => $topic)
     <section id="{{ $id }}" class="space-y-3">
         <h2 class="text-xl font-semibold">{{ $topic['title'] }}</h2>
+        @isset($topic['methods'])
+            <div class="flex flex-wrap gap-2 text-sm">
+                @foreach($topic['methods'] as $method)
+                    <x-sirius::code class="min-w-0 whitespace-normal! wrap-anywhere" :text="MethodSignature::render($topic['api'] ?? $page['api'], $method)"/>
+                @endforeach
+            </div>
+        @endisset
         <p class="wrap-anywhere">{{ $topic['body'] }}</p>
         <x-code-block :language="$topic['language'] ?? 'php'" :text="$topic['code']"/>
         @isset($topic['output'])

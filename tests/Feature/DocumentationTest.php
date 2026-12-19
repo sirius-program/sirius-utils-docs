@@ -72,6 +72,6 @@ test('English guide URLs preserve links to the previous guides', function (): vo
     $this->get('/docs/introduction')
         ->assertSee('lang="en"', false)
         ->assertSee('Getting started')
-        ->assertSee('Development status')
+        ->assertSee('Using the guides')
         ->assertSee('Installation');
 });
