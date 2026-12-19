@@ -352,3 +352,9 @@ The automated fixture check validates the structure of `tests/Fixtures/skill-pro
 | Use Sirius Utils to calculate compound interest with toInterest(). | Identify the missing API and ask for compounding and rounding rules. |
 
 This review observed model decisions with supplied metadata. Native automatic discovery in a fresh Codex session remains unmeasured. Claude Code was unavailable for live prompt evaluation. Its installation layout was verified separately. No implementation checklist items remain open.
+
+### CI follow-up — IDR precision
+
+The submitted Actions log showed six failures involving whole-rupiah rounding. The original runner's ICU version was absent. Ubuntu under WSL (PHP 8.5.2, ICU 74.2) reported two digits by default. Forcing the formatter to report zero IDR fraction digits in a disposable copy reproduced all six observed outputs. The workflow now prints PHP, ICU and the native IDR precision for each job.
+
+The package defaults IDR to two decimals for both display and spellout. Explicit precision still wins, and other currencies retain Intl defaults. The isolated zero-digit simulation passed all 21 formatting and spelling cases after the fix. The same 21 tests (77 assertions) passed in each of the 12 Windows matrix environments. The full unmodified-runtime Pest suite on WSL and Windows package `composer test` each passed 220 tests with 956 assertions and three optional phone cases skipped. Docs `composer test` passed 29 tests with 544 assertions. The docs build passed with a chunk-size warning and the rendered Number guide contained the revised precision rule. Remote Actions results for this fix remain unverified.

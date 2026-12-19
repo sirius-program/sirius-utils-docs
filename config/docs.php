@@ -536,7 +536,7 @@ return [
                 'currency' => [
                     'methods' => ['toCurrency'],
                     'title'   => 'Format a currency',
-                    'body'    => 'toCurrency(?string $locale = null, ?string $currency = null, ?int $decimal = null) uses a three-letter currency code. The default precision comes from Intl. Invalid locale, code syntax or precision raises InvalidInputException. The wrapper keeps the exact amount for further calculations. ICU versions can differ in spacing and symbol placement.',
+                    'body'    => 'toCurrency(?string $locale = null, ?string $currency = null, ?int $decimal = null) uses a three-letter currency code. IDR defaults to two decimal places to preserve sen across ICU versions. Other currencies use the Intl default. Pass 0 as the third argument to round to whole units. Invalid locale, code syntax or precision raises InvalidInputException. The wrapper keeps the exact amount for further calculations. ICU versions can differ in spacing and symbol placement.',
                     'code'    => <<<'PHP'
                         $amount = sNumber('12500.50')->toCurrency('id_ID', 'USD');
                         $amount->value(); // "US$12.500,50"
