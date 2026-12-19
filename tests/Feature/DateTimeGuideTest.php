@@ -4,7 +4,7 @@ use Sirius\Utils\Support\SiriusDateTime;
 
 test('the date guide links each example and matches the local package', function (): void {
     $page = config('docs.helpers.date-time');
-    $response = $this->get('/docs/date-time')->assertOk();
+    $response = $this->get('/helpers/date-time')->assertOk();
     foreach ($page['topics'] as $id => $topic) {
         $response->assertSee('href="#' . $id . '"', false)
             ->assertSee('id="' . $id . '"', false)

@@ -21,11 +21,11 @@ test('the AI Agent Skill guide renders locally between installation and wrappers
         throw new RuntimeException('Rendering a guide must not resolve the installer.');
     });
 
-    $guide = $this->get('/docs/ai-agent-skill')->assertOk()->assertSee('AI Agent Skill')
+    $guide = $this->get('/getting-started/ai-agent-skill')->assertOk()->assertSee('AI Agent Skill')
         ->assertSee('rel="prev"', false)->assertSee('rel="next"', false)
         ->assertSee('wire:navigate', false)->assertSee('data-copy-code', false);
 
-    $topics = config('docs.guides.ai-agent-skill.topics');
+    $topics = config('docs.started.ai-agent-skill.topics');
     expect($topics)->toHaveCount(11);
     foreach ($topics as $id => $topic) {
         $guide->assertSee('href="#' . $id . '"', false)->assertSee('id="' . $id . '"', false)->assertSee($topic['title']);
@@ -34,7 +34,7 @@ test('the AI Agent Skill guide renders locally between installation and wrappers
         }
     }
 
-    $keys = array_keys(config('docs.guides'));
+    $keys = array_keys(config('docs.started'));
     expect(array_slice($keys, 1, 3))->toBe(['installation', 'ai-agent-skill', 'wrappers']);
     Http::assertNothingSent();
 });

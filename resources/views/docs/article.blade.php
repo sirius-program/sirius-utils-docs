@@ -1,36 +1,43 @@
-@if(isset($page['topics']))
+@if(isset($page['sections']))
+    @include('docs.project')
+@elseif(isset($page['topics']))
     @include('docs.topics')
 @elseif(isset($page['code']))
     <x-sirius::card id="example" body-class="space-y-4">
         <x-slot:header><h2 class="text-lg font-semibold">{{ $sections['example'] }}</h2></x-slot:header>
         <p>{{ $page['body'] }}</p>
         <x-code-block :text="$page['code']" :language="$page['language'] ?? 'php'"/>
-        @isset($page['result'])
-            <x-slot:footer>
-                <h2 id="result" class="mb-2 font-semibold">{{ $sections['result'] }}</h2>
-                <x-sirius::code :text="$page['result']"/>
-            </x-slot:footer>
-        @endisset
     </x-sirius::card>
     @isset($page['note'])
         <p>{{ $page['note'] }}</p>
     @endisset
-    @isset($page['result'])
-        <p class="text-sm">This example uses a built-in PHP function and requires no package configuration.</p>
-    @endisset
 @else
+    <section id="helpers" class="space-y-3">
+        <h2 class="text-xl font-semibold">{{ $sections['helpers'] }}</h2>
+        <ul class="divide-y divide-(--sir-color-border)">
+            @foreach(config('docs.helpers') as $slug => $helper)
+                <li class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
+                    <x-sirius::link wire:navigate :href="route('helpers.'.$slug)">{{ $helper['title'] }}</x-sirius::link>
+                    <span>{{ $helper['description'] }}</span>
+                </li>
+            @endforeach
+        </ul>
+    </section>
     <section id="status">
         <h2 class="mb-3 text-xl font-semibold">{{ $sections['status'] }}</h2>
-        <p>{{ $page['body'] }}</p>
+        <p class="mb-4">{{ $page['body'] }}</p>
+        <x-code-block :text="$page['example']"/>
+        <p class="mt-4">See <x-sirius::link wire:navigate :href="route('started.wrappers')">Immutable wrappers</x-sirius::link>
+            to learn how to chain methods, retrieve values and switch between data types.</p>
     </section>
 @endif
 
 <nav aria-label="Page navigation" class="flex flex-wrap justify-between gap-4 pt-3 text-sm">
-    <x-sirius::link wire:navigate :href="$previous ? route('docs', $previous) : route('dashboard')" rel="prev">
-        ← {{ $pages[$previous]['title'] ?? 'Dashboard' }}
+    <x-sirius::link wire:navigate :href="$previous ? route($previous) : route('home')" rel="prev">
+        ← {{ $pages[$previous]['title'] ?? 'Home' }}
     </x-sirius::link>
     @if($next)
-        <x-sirius::link wire:navigate :href="route('docs', $next)" rel="next">
+        <x-sirius::link wire:navigate :href="route($next)" rel="next">
             {{ $pages[$next]['title'] }} →
         </x-sirius::link>
     @endif

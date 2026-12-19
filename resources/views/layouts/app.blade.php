@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? 'Dashboard' }} · Sirius Utils</title>
+    <title>{{ $title ?? 'Documentation' }} · Sirius Utils</title>
     <link rel="icon" href="/utils.svg">
     <script>document.documentElement.classList.toggle('dark', localStorage.theme !== 'light')</script>
     @fonts
@@ -15,4 +15,3 @@
     @livewireScripts
 </body>
 </html>
-

@@ -11,7 +11,7 @@
                 </span>
             </a>
             <nav aria-label="Main navigation" class="flex items-center gap-2 text-sm font-semibold sm:gap-7">
-                <a class="hover:text-(--sir-color-primary)" href="{{ route('dashboard') }}" wire:navigate aria-label="Documentation"><span class="sm:hidden">Docs</span><span class="hidden sm:inline">Documentation</span></a>
+                <a class="hover:text-(--sir-color-primary)" href="{{ route('started.introduction') }}" wire:navigate aria-label="Documentation"><span class="sm:hidden">Docs</span><span class="hidden sm:inline">Documentation</span></a>
                 <a class="hidden items-center gap-1 hover:text-(--sir-color-primary) sm:flex" href="https://github.com/sirius-program">
                     GitHub <x-sirius::icon name="heroicon-o-arrow-up-right" size="sm"/>
                 </a>
@@ -32,12 +32,12 @@
                     Explore common Laravel tasks with Sirius Utils. Try the examples in Tinker to extract initials, select array keys and format numbers.
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <x-sirius::button as="a" wire:navigate :href="route('docs', 'introduction')" variant="primary" size="lg">
+                    <x-sirius::button as="a" wire:navigate :href="route('started.introduction')" variant="primary" size="lg">
                         Get started <x-sirius::icon name="heroicon-o-arrow-right" size="sm"/>
                     </x-sirius::button>
                     <x-sirius::button as="a" href="#example" variant="outline" size="lg">View examples</x-sirius::button>
                 </div>
-                <p class="mt-5 text-xs">Explore the helper guides and Sirius Utilities. File and URL use built-in PHP functions.</p>
+                <p class="mt-5 text-xs">Try the examples in Laravel Tinker, then explore the helper guides.</p>
                 <p class="mt-8 flex items-center gap-4 text-xs font-semibold">
                     PHP <span aria-hidden="true">·</span> Laravel <span aria-hidden="true">·</span> Livewire
                 </p>
@@ -74,7 +74,7 @@
                         <p class="font-mono text-[11px] tracking-widest uppercase">0{{ $loop->iteration }} / {{ $helpers[$key]['title'] }}</p>
                         <h3 class="mt-4 text-lg font-semibold">{{ $helpers[$key]['body'] }}</h3>
                         <p class="mt-3 mb-5 text-(--sir-color-muted)">{{ $helpers[$key]['description'] }}</p>
-                        <x-sirius::link wire:navigate :href="route('docs', $key)">View {{ $helpers[$key]['title'] }} example →</x-sirius::link>
+                        <x-sirius::link wire:navigate :href="route('helpers.'.$key)">View {{ $helpers[$key]['title'] }} example →</x-sirius::link>
                     </article>
                 @endforeach
             </div>
@@ -82,5 +82,3 @@
         @include('docs.footer')
     </main>
 </div>
-
-

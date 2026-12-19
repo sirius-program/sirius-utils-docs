@@ -1,7 +1,7 @@
 @use('Diglactic\Breadcrumbs\Breadcrumbs')
 
 <div x-data="{ dark: document.documentElement.classList.contains('dark') }">
-    @php($title = $page['title'] ?? 'Dashboard')
+    @php($title = $page['title'])
     <x-slot:title>{{ $title }}</x-slot:title>
 
     <aside class="fixed inset-y-0 left-0 hidden w-64 flex-col gap-8 overflow-y-auto border-r border-(--sir-color-border) px-4 py-2.5 lg:flex">
@@ -25,29 +25,17 @@
                 {{ Breadcrumbs::view('docs.breadcrumbs') }}
             </div>
             @include('docs.theme')
-            <div class="hidden sm:block">
-                <x-sirius::button as="a" wire:navigate :href="route('docs', 'introduction')" variant="outline" size="sm">
-                    Guide
-                </x-sirius::button>
-            </div>
         </header>
 
         <main id="docs-top" tabindex="-1" class="mx-auto max-w-[84rem] scroll-mt-16 px-5 pt-10 pb-6 lg:px-8">
             <div class="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_12rem] xl:gap-10">
                 <article class="mx-auto w-full min-w-0 max-w-4xl space-y-7 [&_[id]]:scroll-mt-24">
                     <div>
+                        <p class="mb-2 font-mono text-[11px] font-semibold tracking-widest text-(--sir-color-primary) uppercase">{{ $page['category'] }}</p>
                         <h1 class="mb-2 text-3xl font-semibold">{{ $title }}</h1>
-                        <p>{{ $page['description'] ?? 'Welcome to the Sirius Utils documentation.' }}</p>
+                        <p>{{ $page['description'] }}</p>
                     </div>
-                    @if($page)
-                        @include('docs.article')
-                    @else
-                        <x-sirius::card id="intro">
-                            <x-slot:header><h2 class="text-lg font-semibold">{{ $sections['intro'] }}</h2></x-slot:header>
-                            <p class="mb-4">Explore common Laravel tasks with practical examples you can run in Tinker.</p>
-                            <x-sirius::link wire:navigate :href="route('docs', 'introduction')">Read the introduction</x-sirius::link>
-                        </x-sirius::card>
-                    @endif
+                    @include('docs.article')
                 </article>
                 @include('docs.toc')
             </div>
@@ -59,6 +47,3 @@
         @include('docs.menu')
     </x-sirius::slideover>
 </div>
-
-
-

@@ -5,7 +5,7 @@ use Sirius\Utils\Sirius;
 
 test('the utilities guide links each example and matches the local package', function (): void {
     $page = config('docs.helpers.utilities');
-    $response = $this->get('/docs/utilities')->assertOk();
+    $response = $this->get('/helpers/utilities')->assertOk();
 
     foreach ($page['topics'] as $id => $topic) {
         $response->assertSee('href="#' . $id . '"', false)

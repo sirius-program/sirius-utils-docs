@@ -358,3 +358,21 @@ This review observed model decisions with supplied metadata. Native automatic di
 The submitted Actions log showed six failures involving whole-rupiah rounding. The original runner's ICU version was absent. Ubuntu under WSL (PHP 8.5.2, ICU 74.2) reported two digits by default. Forcing the formatter to report zero IDR fraction digits in a disposable copy reproduced all six observed outputs. The workflow now prints PHP, ICU and the native IDR precision for each job.
 
 The package defaults IDR to two decimals for both display and spellout. Explicit precision still wins, and other currencies retain Intl defaults. The isolated zero-digit simulation passed all 21 formatting and spelling cases after the fix. The same 21 tests (77 assertions) passed in each of the 12 Windows matrix environments. The full unmodified-runtime Pest suite on WSL and Windows package `composer test` each passed 220 tests with 956 assertions and three optional phone cases skipped. Docs `composer test` passed 29 tests with 544 assertions. The docs build passed with a chunk-size warning and the rendered Number guide contained the revised precision rule. Remote Actions results for this fix remain unverified.
+
+### Documentation navigation and project files
+
+The docs now use grouped Livewire routes under /getting-started and /helpers, following the sirius-cruddy-docs structure. The sidebar, breadcrumbs and article links follow the same page order. The package license and separate package and documentation changelogs load from local Markdown at request time.
+
+On Windows with PHP 8.5.13, `composer test` passed in docs (31 tests, 619 assertions) and the package (220 tests, 956 assertions, three optional phone tests skipped). Nine focused tests passed with isolated route and configuration caches enabled (147 assertions). The build passed with a Vite chunk-size warning. Chromium verified redirects, license text, both Sirius UI tabs, keyboard navigation, Livewire transitions and the mobile menu at 320 px.
+
+### Introduction and helper navigation
+
+The Introduction now links to the five helper guides and demonstrates immutable string transformations. Chromium verified the copy button and Livewire navigation through String, Number, Date & Time, Array and Sirius Utilities in that order. The mobile Introduction fit a 320 px viewport. The package README links to the GitHub docs repository and uses the same example and guide order.
+
+On Windows with PHP 8.5.13, `composer test` passed in docs (32 tests, 626 assertions) and the package (220 tests, 956 assertions, three optional phone tests skipped). The docs build passed with the existing Vite chunk-size warning.
+
+### Laravel consumer installation
+
+A fresh Laravel 13.48.0 application installed sirius/utils from the GitHub VCS repository on dev-master. Tinker printed AL before configuration was published. Both publish tags produced the expected files. After installing the optional phone library, 081234567890 normalized to 6281234567890. Chromium verified the five copy buttons and the installation section link at 320 px.
+
+On Windows with PHP 8.5.13, `composer test` passed in docs (33 tests, 630 assertions) and the package (220 tests, 956 assertions, three optional phone tests skipped). The production build passed with the existing Vite chunk-size warning.

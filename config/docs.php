@@ -10,21 +10,68 @@ use Sirius\Utils\Support\SiriusString;
 use Sirius\Utils\Support\Value;
 
 return [
-    'guides' => [
+    'groups' => [
+        'started' => ['label' => 'Getting Started', 'prefix' => 'getting-started'],
+        'helpers' => ['label' => 'Helpers', 'prefix' => 'helpers'],
+    ],
+    'started' => [
         'introduction' => [
             'title'       => 'Introduction',
             'icon'        => 'book-open',
-            'description' => 'Sirius Utils is a collection of helpers for everyday tasks in Laravel applications.',
-            'body'        => 'Start with the immutable wrappers to try the shared API. Explore String, Array, Number, Date & Time and Sirius Utilities for package helpers. File and URL are standalone examples using PHP functions.',
+            'description' => 'Sirius Utils helps you prepare data for Laravel applications. Turn a name into initials, spell out an invoice total or build a localized calendar without writing the same formatting logic in every view.',
+            'body'        => 'Each transformation returns a new wrapper, so you can reuse the original value. Try this example in Laravel Tinker after installation.',
+            'example'     => <<<'PHP'
+                $name = sString('Ada Lovelace');
+                $name->toInitials()->toString(); // "AL"
+                $name->toString(); // "Ada Lovelace"
+                PHP,
         ],
         'installation' => [
-            'language'    => 'shell',
             'title'       => 'Installation',
             'icon'        => 'arrow-down-tray',
-            'description' => 'This documentation app uses a local Composer package. Keep sirius-utils and sirius-utils-docs in sibling directories.',
-            'body'        => 'The package supports PHP 8.3–8.5 with Laravel 12 or 13 and requires Intl, Mbstring and OpenSSL. The Laravel 13 docs app has its own dependency lockfile. Use PHP 8.4.1 or later in the 8.4 or 8.5 series to run it. Install dependencies in the package first, then run these commands from sirius-utils-docs. Composer links the package and Laravel discovers its service provider automatically. The two publish commands are optional. They copy the configuration and translations into your application.',
-            'code'        => "composer check-platform-reqs --lock\ncomposer install\ncomposer show sirius/utils\nphp artisan vendor:publish --tag=sirius-utils-config\nphp artisan vendor:publish --tag=sirius-utils-lang",
-            'note'        => 'The default country code is ID. Set SIRIUS_UTILS_COUNTRY_CODE to override it. No API key or phone library is needed for setup. Run php artisan tinker to try the examples.',
+            'description' => 'Add Sirius Utils to an existing Laravel application. Run the following commands from the directory that contains artisan and composer.json.',
+            'topics'      => [
+                'requirements' => [
+                    'title'    => 'Requirements',
+                    'body'     => 'Use Laravel 12 or 13 with PHP 8.3 or later and the Intl, Mbstring and OpenSSL extensions. Check the PHP version and enabled modules used by your terminal. If your app uses sirius-program/sirius-helpers, review the migration notes in Immutable wrappers first. The packages define conflicting global functions.',
+                    'language' => 'shell',
+                    'code'     => "php artisan --version\nphp -v\nphp -m",
+                ],
+                'install' => [
+                    'title'    => 'Install with Composer',
+                    'body'     => 'Register the GitHub repository in your application, then require the development branch. You need read access to the repository. The dev-master constraint applies only to Sirius Utils. Commit composer.json and composer.lock so other environments install the same revision.',
+                    'language' => 'shell',
+                    'code'     => <<<'SHELL'
+                        composer config repositories.sirius-utils vcs https://github.com/sirius-program/sirius-utils.git
+                        composer require "sirius/utils:dev-master"
+                        SHELL,
+                ],
+                'verify' => [
+                    'title'    => 'Verify the installation',
+                    'body'     => 'Laravel discovers the service provider automatically. Check the installed package, then try the initials helper in Laravel Tinker. The last command should print AL.',
+                    'language' => 'shell',
+                    'code'     => <<<'SHELL'
+                        composer show sirius/utils
+                        php artisan tinker --execute="echo sString('Ada Lovelace')->toInitials()->toString();"
+                        SHELL,
+                ],
+                'configuration' => [
+                    'title'    => 'Optional configuration',
+                    'body'     => 'The defaults work immediately. Publish the configuration to customize config/sirius-utils.php or publish the translations to change currency names in lang/vendor/sirius-utils. Run only the commands you need.',
+                    'language' => 'shell',
+                    'code'     => "php artisan vendor:publish --tag=sirius-utils-config\nphp artisan vendor:publish --tag=sirius-utils-lang",
+                ],
+                'phones' => [
+                    'title'    => 'Optional phone support',
+                    'body'     => 'Install libphonenumber if you use toPhoneNumber() or sanitizePhoneNumber(). The default region is Indonesia. Set SIRIUS_UTILS_COUNTRY_CODE in your application environment to use another two-letter region code.',
+                    'language' => 'shell',
+                    'code'     => 'composer require giggsey/libphonenumber-for-php',
+                ],
+                'countries' => [
+                    'title' => 'Optional country lookups',
+                    'body'  => 'Only getCountry() needs a REST Countries API key. Set REST_COUNTRIES_API_KEY in your application environment and keep it out of version control. If your deployment caches configuration, rebuild the cache after changing these settings.',
+                ],
+            ],
         ],
         'ai-agent-skill' => [
             'title'       => 'AI Agent Skill',
@@ -235,6 +282,18 @@ return [
                 ],
             ],
         ],
+        'license' => [
+            'title'       => 'License',
+            'icon'        => 'scale',
+            'description' => 'Read the terms for using, modifying and distributing Sirius Utils.',
+            'sections'    => ['license-text' => 'License text'],
+        ],
+        'changelog' => [
+            'title'       => 'Changelog',
+            'icon'        => 'clock',
+            'description' => 'Follow changes to the Laravel package and this documentation site.',
+            'sections'    => ['release-notes' => 'Release notes'],
+        ],
     ],
     'helpers' => [
         'string' => [
@@ -345,109 +404,6 @@ return [
                         $phone->sanitizePhoneNumber()->value(); // "6281234567890"
                         $phone->sanitizePhoneNumber(true)->value(); // "081234567890"
                         sString('61234567')->sanitizePhoneNumber(true, 'SG')->value(); // "61234567"
-                        PHP,
-                ],
-            ],
-        ],
-        'array' => [
-            'api'         => SiriusArray::class,
-            'title'       => 'Array',
-            'icon'        => 'squares-2x2',
-            'color'       => '#8950df',
-            'description' => 'Select keys in order, iterate over values and convert arrays to collections or JSON.',
-            'body'        => 'Put the name first and omit private fields.',
-            'code'        => "sArray(['id' => 7, 'name' => 'Ayu', 'private' => true])->sortKeysBy(['name', 'id'])->toString();",
-            'result'      => '{"name":"Ayu","id":7}',
-            'topics'      => [
-                'sort' => [
-                    'methods' => ['sortKeysBy', 'sortKeyByListOf'],
-                    'title'   => 'Select and order keys',
-                    'body'    => 'sortKeysBy(array $listOfKeys = []) returns a new wrapper with only the requested keys, in the order of their first appearance. Missing and repeated keys are ignored. Pass an empty list to keep the current array. sortKeyByListOf() is an alias.',
-                    'code'    => <<<'PHP'
-                        $row = sArray(['id' => 7, 'name' => 'Ayu', 'private' => true]);
-                        $public = $row->sortKeysBy(['name', 'missing', 'id', 'name']);
-                        $public->value(); // ['name' => 'Ayu', 'id' => 7]
-                        $public->sortKeyByListOf(['id'])->value(); // ['id' => 7]
-                        $public->sortKeysBy()->value(); // ['name' => 'Ayu', 'id' => 7]
-                        PHP,
-                ],
-                'keys' => [
-                    'title' => 'Keep numeric keys and null values',
-                    'body'  => 'Keys follow PHP array rules. A numeric string such as "8" matches integer 8, while "08" stays a separate string key. Keys with null values are included. Supply integers or strings in the key list. Other types throw InvalidInputException.',
-                    'code'  => <<<'PHP'
-                        $items = sArray(['08' => 'code', 8 => null, -1 => false]);
-                        $items->sortKeysBy([-1, '8', '08'])->value();
-                        // [-1 => false, 8 => null, '08' => 'code']
-                        PHP,
-                ],
-                'export' => [
-                    'methods' => ['toArr'],
-                    'title'   => 'Export or reset an array',
-                    'body'    => 'toArr() returns a native PHP array with the current keys and values. getOriginal() retrieves the first input. reset() starts a new chain from that input. PHP arrays use copy-on-write. Objects inside the array are still shared.',
-                    'code'    => <<<'PHP'
-                        $row = sArray(['id' => 7, 'name' => 'Ayu'])->sortKeysBy(['name']);
-                        $row->toArr(); // ['name' => 'Ayu']
-                        $row->getOriginal(); // ['id' => 7, 'name' => 'Ayu']
-                        $row->reset()->sortKeysBy(['id'])->toArr(); // ['id' => 7]
-                        PHP,
-                ],
-                'collection' => [
-                    'methods' => ['collect'],
-                    'title'   => 'Work with Laravel collections',
-                    'body'    => 'collect() creates a new Illuminate\Support\Collection from the current array. To start from a collection, set macros to true in config/sirius-utils.php and refresh cached configuration. The optional sirius() macro preserves the collection keys and leaves an existing macro of the same name in place.',
-                    'code'    => <<<'PHP'
-                        $row = sArray(['id' => 7, 'name' => 'Ayu']);
-                        $collection = $row->collect();
-                        $collection->forget('id')->all(); // ['name' => 'Ayu']
-                        $row->toArr(); // ['id' => 7, 'name' => 'Ayu']
-                        // With macros enabled
-                        collect([3 => null, 'id' => 7])->sirius()->sortKeysBy(['id', 3])->toArr();
-                        // ['id' => 7, 3 => null]
-                        PHP,
-                ],
-                'iteration' => [
-                    'methods' => ['getIterator', 'count'],
-                    'title'   => 'Iterate and count',
-                    'body'    => 'Use foreach directly on the wrapper. count() reports the current number of entries, including null values. Each call to getIterator() starts an independent generator. In a while loop, check valid() so a null value does not end the loop.',
-                    'code'    => <<<'PHP'
-                        $items = sArray([4 => null, 'name' => 'Ayu']);
-                        count($items); // 2
-                        foreach ($items as $key => $value) {
-                            echo $key . PHP_EOL;
-                        }
-                        $cursor = $items->getIterator();
-                        while ($cursor->valid()) {
-                            echo $cursor->key() . PHP_EOL;
-                            $cursor->next();
-                        }
-                        PHP,
-                ],
-                'offsets' => [
-                    'methods' => ['offsetExists', 'offsetGet', 'offsetSet', 'offsetUnset'],
-                    'title'   => 'Read keys safely',
-                    'body'    => 'Bracket access returns null for missing or invalid keys. On this wrapper, isset() checks key existence, so it returns true for an entry containing null. Assignment, appending and unset() throw LogicException. Use map() to create a new wrapper with updated data.',
-                    'code'    => <<<'PHP'
-                        $row = sArray(['name' => 'Ayu', 'email' => null]);
-                        $row['name']; // "Ayu"
-                        isset($row['email']); // true
-                        isset($row['missing']); // false
-                        $updated = $row->map(fn (array $data) => array_replace($data, ['name' => 'Dina']));
-                        $updated['name']; // "Dina"
-                        $row['name']; // "Ayu"
-                        PHP,
-                ],
-                'json' => [
-                    'methods' => ['jsonSerialize'],
-                    'title'   => 'Serialize to JSON',
-                    'output'  => ['{"name":"Ayu","id":7}', '{"4":null}', '[1,2]'],
-                    'body'    => 'json_encode() serializes the current values in key order. Sequential integer keys starting at zero produce a JSON list. Sparse or named keys produce an object. toString() preserves Unicode and throws ConversionException if encoding fails. Use asString()->asArray() to read the encoded data back into a wrapper.',
-                    'code'    => <<<'PHP'
-                        $row = sArray(['id' => 7, 'name' => 'Ayu', 'private' => true]);
-                        $public = $row->sortKeysBy(['name', 'id']);
-                        json_encode($public, JSON_THROW_ON_ERROR); // {"name":"Ayu","id":7}
-                        $public->asString()->asArray()->toArr(); // ['name' => 'Ayu', 'id' => 7]
-                        sArray([4 => null])->toString(); // {"4":null}
-                        sArray([1, 2])->toString(); // [1,2]
                         PHP,
                 ],
             ],
@@ -676,6 +632,109 @@ return [
                 ],
             ],
         ],
+        'array' => [
+            'api'         => SiriusArray::class,
+            'title'       => 'Array',
+            'icon'        => 'squares-2x2',
+            'color'       => '#8950df',
+            'description' => 'Select keys in order, iterate over values and convert arrays to collections or JSON.',
+            'body'        => 'Put the name first and omit private fields.',
+            'code'        => "sArray(['id' => 7, 'name' => 'Ayu', 'private' => true])->sortKeysBy(['name', 'id'])->toString();",
+            'result'      => '{"name":"Ayu","id":7}',
+            'topics'      => [
+                'sort' => [
+                    'methods' => ['sortKeysBy', 'sortKeyByListOf'],
+                    'title'   => 'Select and order keys',
+                    'body'    => 'sortKeysBy(array $listOfKeys = []) returns a new wrapper with only the requested keys, in the order of their first appearance. Missing and repeated keys are ignored. Pass an empty list to keep the current array. sortKeyByListOf() is an alias.',
+                    'code'    => <<<'PHP'
+                        $row = sArray(['id' => 7, 'name' => 'Ayu', 'private' => true]);
+                        $public = $row->sortKeysBy(['name', 'missing', 'id', 'name']);
+                        $public->value(); // ['name' => 'Ayu', 'id' => 7]
+                        $public->sortKeyByListOf(['id'])->value(); // ['id' => 7]
+                        $public->sortKeysBy()->value(); // ['name' => 'Ayu', 'id' => 7]
+                        PHP,
+                ],
+                'keys' => [
+                    'title' => 'Keep numeric keys and null values',
+                    'body'  => 'Keys follow PHP array rules. A numeric string such as "8" matches integer 8, while "08" stays a separate string key. Keys with null values are included. Supply integers or strings in the key list. Other types throw InvalidInputException.',
+                    'code'  => <<<'PHP'
+                        $items = sArray(['08' => 'code', 8 => null, -1 => false]);
+                        $items->sortKeysBy([-1, '8', '08'])->value();
+                        // [-1 => false, 8 => null, '08' => 'code']
+                        PHP,
+                ],
+                'export' => [
+                    'methods' => ['toArr'],
+                    'title'   => 'Export or reset an array',
+                    'body'    => 'toArr() returns a native PHP array with the current keys and values. getOriginal() retrieves the first input. reset() starts a new chain from that input. PHP arrays use copy-on-write. Objects inside the array are still shared.',
+                    'code'    => <<<'PHP'
+                        $row = sArray(['id' => 7, 'name' => 'Ayu'])->sortKeysBy(['name']);
+                        $row->toArr(); // ['name' => 'Ayu']
+                        $row->getOriginal(); // ['id' => 7, 'name' => 'Ayu']
+                        $row->reset()->sortKeysBy(['id'])->toArr(); // ['id' => 7]
+                        PHP,
+                ],
+                'collection' => [
+                    'methods' => ['collect'],
+                    'title'   => 'Work with Laravel collections',
+                    'body'    => 'collect() creates a new Illuminate\Support\Collection from the current array. To start from a collection, set macros to true in config/sirius-utils.php and refresh cached configuration. The optional sirius() macro preserves the collection keys and leaves an existing macro of the same name in place.',
+                    'code'    => <<<'PHP'
+                        $row = sArray(['id' => 7, 'name' => 'Ayu']);
+                        $collection = $row->collect();
+                        $collection->forget('id')->all(); // ['name' => 'Ayu']
+                        $row->toArr(); // ['id' => 7, 'name' => 'Ayu']
+                        // With macros enabled
+                        collect([3 => null, 'id' => 7])->sirius()->sortKeysBy(['id', 3])->toArr();
+                        // ['id' => 7, 3 => null]
+                        PHP,
+                ],
+                'iteration' => [
+                    'methods' => ['getIterator', 'count'],
+                    'title'   => 'Iterate and count',
+                    'body'    => 'Use foreach directly on the wrapper. count() reports the current number of entries, including null values. Each call to getIterator() starts an independent generator. In a while loop, check valid() so a null value does not end the loop.',
+                    'code'    => <<<'PHP'
+                        $items = sArray([4 => null, 'name' => 'Ayu']);
+                        count($items); // 2
+                        foreach ($items as $key => $value) {
+                            echo $key . PHP_EOL;
+                        }
+                        $cursor = $items->getIterator();
+                        while ($cursor->valid()) {
+                            echo $cursor->key() . PHP_EOL;
+                            $cursor->next();
+                        }
+                        PHP,
+                ],
+                'offsets' => [
+                    'methods' => ['offsetExists', 'offsetGet', 'offsetSet', 'offsetUnset'],
+                    'title'   => 'Read keys safely',
+                    'body'    => 'Bracket access returns null for missing or invalid keys. On this wrapper, isset() checks key existence, so it returns true for an entry containing null. Assignment, appending and unset() throw LogicException. Use map() to create a new wrapper with updated data.',
+                    'code'    => <<<'PHP'
+                        $row = sArray(['name' => 'Ayu', 'email' => null]);
+                        $row['name']; // "Ayu"
+                        isset($row['email']); // true
+                        isset($row['missing']); // false
+                        $updated = $row->map(fn (array $data) => array_replace($data, ['name' => 'Dina']));
+                        $updated['name']; // "Dina"
+                        $row['name']; // "Ayu"
+                        PHP,
+                ],
+                'json' => [
+                    'methods' => ['jsonSerialize'],
+                    'title'   => 'Serialize to JSON',
+                    'output'  => ['{"name":"Ayu","id":7}', '{"4":null}', '[1,2]'],
+                    'body'    => 'json_encode() serializes the current values in key order. Sequential integer keys starting at zero produce a JSON list. Sparse or named keys produce an object. toString() preserves Unicode and throws ConversionException if encoding fails. Use asString()->asArray() to read the encoded data back into a wrapper.',
+                    'code'    => <<<'PHP'
+                        $row = sArray(['id' => 7, 'name' => 'Ayu', 'private' => true]);
+                        $public = $row->sortKeysBy(['name', 'id']);
+                        json_encode($public, JSON_THROW_ON_ERROR); // {"name":"Ayu","id":7}
+                        $public->asString()->asArray()->toArr(); // ['name' => 'Ayu', 'id' => 7]
+                        sArray([4 => null])->toString(); // {"4":null}
+                        sArray([1, 2])->toString(); // [1,2]
+                        PHP,
+                ],
+            ],
+        ],
         'utilities' => [
             'api'         => Sirius::class,
             'title'       => 'Sirius Utilities',
@@ -805,24 +864,6 @@ return [
                         PHP,
                 ],
             ],
-        ],
-        'file' => [
-            'title'       => 'File',
-            'icon'        => 'folder-open',
-            'color'       => '#e14b86',
-            'description' => 'Work with file paths, extensions, and sizes.',
-            'body'        => 'Get a file extension without opening the file.',
-            'code'        => "pathinfo('report.pdf', PATHINFO_EXTENSION);",
-            'result'      => 'pdf',
-        ],
-        'url' => [
-            'title'       => 'URL',
-            'icon'        => 'link',
-            'color'       => '#0895b6',
-            'description' => 'Build URLs and manage query parameters.',
-            'body'        => 'Convert search filters into a URL query string.',
-            'code'        => "http_build_query(['category' => 'books', 'page' => 2]);",
-            'result'      => 'category=books&page=2',
         ],
     ],
 ];

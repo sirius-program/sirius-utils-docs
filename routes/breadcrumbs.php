@@ -3,16 +3,20 @@
 use Diglactic\Breadcrumbs\Breadcrumbs;
 use Diglactic\Breadcrumbs\Generator as Trail;
 
-Breadcrumbs::for('dashboard', function (Trail $trail): void {
-    $trail->push('Dashboard', route('dashboard'));
-});
-
 Breadcrumbs::for('home', function (Trail $trail): void {
-    $trail->push('Sirius Utils', route('home'));
+    $trail->push('Home', route('home'));
 });
 
-Breadcrumbs::for('docs', function (Trail $trail, string $slug): void {
-    $pages = config()->array('docs.guides') + config()->array('docs.helpers');
-    $trail->parent('dashboard');
-    $trail->push($pages[$slug]['title'], route('docs', $slug));
-});
+foreach (config()->array('docs.groups') as $section => $group) {
+    $pages = config()->array("docs.$section");
+    $first = $section . '.' . array_key_first($pages);
+
+    foreach ($pages as $slug => $page) {
+        $name = "$section.$slug";
+        Breadcrumbs::for($name, function (Trail $trail) use ($group, $first, $page, $name): void {
+            $trail->parent('home');
+            $trail->push($group['label'], route($first));
+            $trail->push($page['title'], route($name));
+        });
+    }
+}

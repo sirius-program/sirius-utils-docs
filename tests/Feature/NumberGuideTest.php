@@ -4,7 +4,7 @@ use Sirius\Utils\Support\SiriusNumber;
 
 test('the number guide links each copyable example and uses the local package', function (): void {
     $page = config('docs.helpers.number');
-    $response = $this->get('/docs/number')->assertOk();
+    $response = $this->get('/helpers/number')->assertOk();
     foreach ($page['topics'] as $id => $topic) {
         $response->assertSee('href="#' . $id . '"', false)
             ->assertSee('id="' . $id . '"', false)

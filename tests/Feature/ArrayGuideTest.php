@@ -2,7 +2,7 @@
 
 test('the array guide links each example and matches the local package', function (): void {
     $page = config('docs.helpers.array');
-    $response = $this->get('/docs/array')->assertOk();
+    $response = $this->get('/helpers/array')->assertOk();
     foreach ($page['topics'] as $id => $topic) {
         $response->assertSee('href="#' . $id . '"', false)
             ->assertSee('id="' . $id . '"', false)

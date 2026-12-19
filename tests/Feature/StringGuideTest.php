@@ -2,7 +2,7 @@
 
 test('the string guide links its sections and renders the package examples', function (): void {
     $page = config('docs.helpers.string');
-    $response = $this->get('/docs/string')->assertOk();
+    $response = $this->get('/helpers/string')->assertOk();
     foreach ($page['topics'] as $id => $topic) {
         $response->assertSee('href="#' . $id . '"', false)
             ->assertSee('id="' . $id . '"', false)

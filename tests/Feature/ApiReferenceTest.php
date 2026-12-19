@@ -10,12 +10,12 @@ use Sirius\Utils\Support\Value;
 
 test('the guides display the installed package signatures and cover each public operation', function (): void {
     $documented = [];
-    foreach (config('docs.guides') + config('docs.helpers') as $slug => $page) {
+    foreach (config('docs.started') + config('docs.helpers') as $slug => $page) {
         if (!isset($page['api'])) {
             continue;
         }
 
-        $response = $this->get(route('docs', $slug))->assertOk();
+        $response = $this->get(route(isset(config('docs.started')[$slug]) ? "started.$slug" : "helpers.$slug"))->assertOk();
         foreach ($page['topics'] as $topic) {
             $class = $topic['api'] ?? $page['api'];
             foreach ($topic['methods'] ?? [] as $method) {
